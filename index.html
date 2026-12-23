@@ -444,7 +444,8 @@
   .grid.bento{grid-template-columns:repeat(4,1fr)}
   .bento .wide{grid-column:span 2}
   .bento .proj .viz{height:210px;overflow:hidden}
-  .bento .wide h3{font-size:23px}
+  .bento .full{grid-column:1/-1}
+  .bento .wide h3,.bento .full h3{font-size:23px}
   .proj .viz img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.88;transition:opacity .4s,transform .8s cubic-bezier(.2,.8,.2,1)}
   .proj:hover .viz img{opacity:1;transform:scale(1.05)}
   @media(max-width:1180px){.grid.bento{grid-template-columns:repeat(2,1fr)}}
@@ -786,6 +787,15 @@ try{ if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!sessionStorage
         <div class="tools">UNREAL ENGINE · PHOTOGRAMMETRY · SUBSTANCE</div>
       </div>
     </article>
+    <article class="proj reveal tilt wide">
+      <span class="stat live">Active · On the water</span>
+      <div class="viz"><canvas data-mode="8"></canvas></div>
+      <div class="body">
+        <h3>Research Vessel Captain</h3>
+        <p>Captain of VMASC's research vessel at Old Dominion University. Operates the WAM-V autonomous surface vehicle and a 19-ft support boat for ongoing marine research — bringing simulation work out of the lab and onto the water.</p>
+        <div class="tools">USCG OUPV6 (SIX-PACK) · WAM-V · FIELD OPERATIONS</div>
+      </div>
+    </article>
     <article class="proj reveal tilt">
       <div class="viz"><canvas data-mode="0"></canvas></div>
       <div class="body">
@@ -835,7 +845,7 @@ try{ if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!sessionStorage
         <div class="tools">3DS MAX · MAYA · MUDBOX · SHIVA 3D</div>
       </div>
     </article>
-    <article class="proj reveal tilt wide">
+    <article class="proj reveal tilt full"">
       <div class="viz"><canvas data-mode="5"></canvas></div>
       <div class="body">
         <h3>Steam on Spectrum — Inclusive Game</h3>
