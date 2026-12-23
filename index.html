@@ -1,0 +1,1649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bratislav "BaTo" Cvijetic — Research Scientist &amp; Technical Artist</title>
+<meta name="description" content="Bratislav 'BaTo' Cvijetic — research scientist and technical artist building 3D content, simulations, and AR/VR environments for defense, maritime, and higher-education programs. Virginia Beach, VA.">
+<meta name="theme-color" content="#02060B">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Bratislav “BaTo” Cvijetic — Research Scientist &amp; Technical Artist">
+<meta property="og:description" content="3D content, simulations, and AR/VR environments for defense, maritime, and higher-education programs.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235CE9FF'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='Arial' font-weight='700' font-size='14' fill='%2302060B'%3EBC%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://i.ytimg.com">
+<link rel="preconnect" href="https://www.youtube-nocookie.com">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Orbitron:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#02060B;
+    --panel:rgba(5,13,21,.82);
+    --panel-2:#08131D;
+    --ink:#E8F7FB;
+    --ink-dim:#8FB4C2;
+    --ink-faint:#7698A6;
+    --teal:#5CE9FF;         /* neon cyan */
+    --teal-deep:#0F8DA6;
+    --sand:#FF9E2C;         /* neon orange */
+    --rule:rgba(92,233,255,.16);
+    --glow:0 0 6px rgba(92,233,255,.65),0 0 22px rgba(92,233,255,.28);
+    --glow-o:0 0 6px rgba(255,158,44,.65),0 0 22px rgba(255,158,44,.28);
+    --maxw:1300px;
+  }
+  @property --rx{syntax:'<angle>';inherits:false;initial-value:0deg}
+  @property --ry{syntax:'<angle>';inherits:false;initial-value:0deg}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  @media(max-width:820px){html{scroll-padding-top:56px}}
+  body{
+    background:var(--bg);color:var(--ink);
+    font-family:"Archivo",system-ui,sans-serif;font-weight:400;
+    -webkit-font-smoothing:antialiased;overflow-x:hidden;
+  }
+  ::selection{background:var(--teal);color:#0A1013}
+  a{color:inherit;text-decoration:none}
+  /* keyboard focus — previously invisible */
+  a:focus-visible,button:focus-visible,[tabindex]:focus-visible{
+    outline:2px solid var(--teal);outline-offset:3px;border-radius:3px}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding-inline:30px}
+  .mono{font-family:"JetBrains Mono",monospace}
+  @media(max-width:600px){.wrap{padding-inline:18px}}
+
+  /* ── scanline hero canvas ── */
+  #bgc{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block}
+  /* vignette so text stays readable over the grid */
+  body::before{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;
+    background:radial-gradient(ellipse at 50% 30%,rgba(2,6,11,.05),rgba(2,6,11,.6) 85%)}
+  /* faint CRT scanlines */
+  body::after{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.35;
+    background:repeating-linear-gradient(to bottom,transparent 0 2px,rgba(0,0,0,.35) 2px 3px)}
+  main,nav,footer{position:relative;z-index:2}
+
+  /* ── NAV: left rail on desktop ── */
+  nav{
+    position:fixed;top:0;left:0;bottom:0;width:78px;z-index:50;
+    border-right:1px solid var(--rule);background:rgba(2,6,11,.72);
+    box-shadow:1px 0 18px rgba(92,233,255,.08);
+    backdrop-filter:blur(12px);
+    display:flex;flex-direction:column;align-items:center;
+    padding:22px 0;gap:26px;
+  }
+  .mark{
+    font-family:"Orbitron",sans-serif;font-weight:700;font-size:13px;letter-spacing:-.03em;
+    width:38px;height:38px;display:grid;place-items:center;
+    background:var(--teal);color:#02060B;border-radius:10px;flex:none;
+    box-shadow:var(--glow);
+  }
+  .rail{flex:1;display:flex;flex-direction:column;justify-content:center;gap:30px;padding-left:14px}
+  .rail a{
+    writing-mode:vertical-rl;font-size:10.5px;letter-spacing:.28em;
+    text-transform:uppercase;color:var(--ink-faint);transition:.25s;
+  }
+  .rail a:hover,.rail a.on{color:var(--teal);text-shadow:0 0 10px rgba(92,233,255,.8)}
+  /* light track: fills as you scroll, cursor node rides it */
+  .prog{position:absolute;left:11px;top:76px;bottom:28px;width:2px;background:rgba(92,233,255,.12)}
+  .prog::after{content:"";position:absolute;inset:0;background:var(--teal);box-shadow:var(--glow);
+    transform:scaleY(var(--sp,0));transform-origin:top;transition:transform .15s linear}
+  .prog i{position:absolute;left:-4px;top:calc(var(--sp,0)*100%);width:10px;height:10px;margin-top:-5px;border-radius:50%;
+    background:var(--sand);box-shadow:var(--glow-o),0 0 0 3px rgba(2,6,11,.9);transition:top .15s linear}
+  .rail a{position:relative}
+  .rail a::before{content:"";position:absolute;left:-22px;top:50%;width:4px;height:4px;margin-top:-2px;border-radius:50%;
+    background:rgba(92,233,255,.35);transition:.25s}
+  .rail a.on::before{background:var(--sand);box-shadow:var(--glow-o);transform:scale(1.6)}
+  body{padding-left:78px}
+  @media(max-width:820px){
+    body{padding-left:0;padding-top:56px}
+    nav{flex-direction:row;bottom:auto;width:100%;height:56px;padding:0 16px;gap:14px;
+      border-right:0;border-bottom:1px solid var(--rule);align-items:center}
+    .rail{flex-direction:row;justify-content:flex-start;gap:16px;overflow-x:auto;padding-left:0;
+      scrollbar-width:none;-webkit-overflow-scrolling:touch}
+    .rail::-webkit-scrollbar{display:none}
+    .rail a{writing-mode:horizontal-tb;font-size:9.5px;letter-spacing:.14em;white-space:nowrap;padding:8px 0}
+    .rail a::before{display:none}
+    .rail a:first-child{margin-left:auto}
+    .prog{display:none}
+  }
+
+  /* ── HERO ── */
+  header{padding-block:104px 78px;position:relative}
+  /* HUD corner brackets around the hero */
+  .hud{position:absolute;inset:60px 2px 34px;pointer-events:none;z-index:0}
+  .hud i{position:absolute;width:26px;height:26px;border:2px solid var(--teal);filter:drop-shadow(0 0 5px var(--teal));opacity:.85}
+  .hud i:nth-child(1){top:0;left:0;border-right:0;border-bottom:0}
+  .hud i:nth-child(2){top:0;right:0;border-left:0;border-bottom:0}
+  .hud i:nth-child(3){bottom:0;left:0;border-right:0;border-top:0}
+  .hud i:nth-child(4){bottom:0;right:0;border-left:0;border-top:0}
+  .hud b{position:absolute;left:38px;top:-1px;height:2px;width:120px;background:var(--teal);box-shadow:var(--glow);
+    animation:hudsweep 5s ease-in-out infinite}
+  @keyframes hudsweep{0%,100%{left:38px;opacity:.9}50%{left:calc(100% - 158px);opacity:.4}}
+  @media(max-width:600px){.hud{inset:24px 6px 20px}.hud b{display:none}}
+  /* live readout strip */
+  .readout{font-family:"JetBrains Mono",monospace;font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--teal);display:flex;gap:22px;flex-wrap:wrap;align-items:center;margin-bottom:30px;text-shadow:0 0 8px rgba(92,233,255,.6)}
+  .readout span{display:flex;align-items:center;gap:8px}
+  .readout span::before{content:"";width:5px;height:5px;background:var(--teal);box-shadow:0 0 6px var(--teal)}
+  .readout .o{color:var(--sand);text-shadow:0 0 8px rgba(255,158,44,.6)}
+  .readout .o::before{background:var(--sand);box-shadow:0 0 6px var(--sand);animation:blink 1.2s steps(1,end) infinite}
+  @keyframes blink{50%{opacity:.15}}
+  /* rotating reticle */
+  .reticle{position:absolute;right:40px;top:110px;width:220px;height:220px;opacity:.5;pointer-events:none;z-index:0}
+  .reticle svg{width:100%;height:100%;overflow:visible}
+  .reticle .r1{animation:spin 24s linear infinite;transform-origin:50% 50%}
+  .reticle .r2{animation:spin 14s linear infinite reverse;transform-origin:50% 50%}
+  .reticle .r3{animation:spin 40s linear infinite;transform-origin:50% 50%}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media(max-width:1100px){.reticle{display:none}}
+  .hero-lower,.h1sub,h1,.caps,.hero-cta{position:relative;z-index:1}
+  @media(max-width:600px){header{padding-block:52px 52px}}
+  .kicker{
+    font-size:10.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--teal);
+    margin-bottom:30px;display:flex;gap:14px;flex-wrap:wrap;align-items:center;
+  }
+  .kicker i{font-style:normal;color:var(--ink-faint)}
+  h1{
+    font-family:"Orbitron","Archivo",sans-serif;font-weight:600;
+    font-size:clamp(34px,6.4vw,92px);line-height:1.04;letter-spacing:.02em;text-transform:uppercase;
+  }
+  h1 em{font-style:normal;text-transform:none;color:var(--teal);text-shadow:0 0 12px rgba(92,233,255,.9),0 0 40px rgba(92,233,255,.45)}
+  h1{text-shadow:0 0 2px rgba(232,247,251,.4);animation:pwr 1.6s steps(1,end) both}
+  @keyframes pwr{0%{opacity:0}8%{opacity:1}12%{opacity:.2}18%{opacity:1}24%{opacity:.35}30%{opacity:1}100%{opacity:1}}
+  .kicker{text-shadow:0 0 8px rgba(92,233,255,.6)}
+  .h1sub{
+    font-family:"Archivo";font-weight:600;text-transform:uppercase;
+    font-size:clamp(13px,1.7vw,20px);letter-spacing:.16em;color:var(--ink);text-shadow:0 0 10px var(--bg),0 0 3px var(--bg);
+    margin-top:26px;line-height:1.6;
+  }
+  @media(max-width:600px){.h1sub{letter-spacing:.1em}}
+  .hero-lower{
+    display:grid;grid-template-columns:1.3fr .9fr;gap:56px;margin-top:48px;align-items:start;
+  }
+  .lede{font-size:17px;line-height:1.72;color:#A9C8D4;text-shadow:0 0 8px var(--bg),0 0 3px var(--bg);max-width:640px}
+  .lede b{color:var(--ink);font-weight:500}
+  .lede + .lede{margin-top:16px}
+  .facts{border:1px solid rgba(92,233,255,.32);border-radius:2px;background:var(--panel);position:relative;
+    backdrop-filter:blur(6px);box-shadow:inset 0 0 40px rgba(92,233,255,.05),0 0 30px rgba(92,233,255,.08)}
+  .facts::before,.facts::after{content:"";position:absolute;width:14px;height:14px;border:2px solid var(--teal);
+    filter:drop-shadow(0 0 4px var(--teal))}
+  .facts::before{top:-2px;left:-2px;border-right:0;border-bottom:0}
+  .facts::after{bottom:-2px;right:-2px;border-left:0;border-top:0}
+  .facts div{padding:15px 18px;display:flex;justify-content:space-between;gap:16px;align-items:baseline;
+    border-bottom:1px solid var(--rule);font-size:13.5px}
+  .facts div:last-child{border:0}
+  .facts .k{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-faint);flex:none}
+  .facts .v{font-weight:600;color:var(--ink);text-align:right}
+  .facts .v.t{color:var(--teal);text-shadow:0 0 8px rgba(92,233,255,.6)}
+  @media(max-width:900px){.hero-lower{grid-template-columns:1fr;gap:34px}}
+  @media(max-width:480px){
+    .facts div{flex-direction:column;gap:6px;align-items:flex-start}
+    .facts .v{text-align:left}
+  }
+
+  .caps{display:flex;flex-wrap:wrap;gap:7px;margin-top:40px}
+  .cap{font-size:11px;letter-spacing:.06em;padding:6px 13px;border:1px solid var(--rule);
+    border-radius:2px;color:var(--ink-faint);transition:.25s}
+  .cap:hover{color:var(--teal);border-color:var(--teal);box-shadow:var(--glow);text-shadow:0 0 6px rgba(92,233,255,.7)}
+
+  /* ── SECTIONS ── */
+  section{padding-block:78px;border-top:1px solid var(--rule)}
+  @media(max-width:600px){section{padding-block:56px}}
+  .shead{display:flex;align-items:baseline;gap:20px;margin-bottom:48px;flex-wrap:wrap}
+  .shead h2{font-family:"Orbitron","Archivo",sans-serif;font-weight:600;
+    font-size:clamp(22px,3.2vw,40px);letter-spacing:.04em;line-height:1.1;position:relative;padding-bottom:14px;text-transform:uppercase}
+  .shead h2::after{content:"";position:absolute;left:0;bottom:0;height:2px;width:0;background:var(--teal);
+    box-shadow:var(--glow);transition:width 1.1s cubic-bezier(.2,.8,.2,1) .15s}
+  .shead.in h2::after,.shead.shown h2::after{width:100%}
+  section{border-top:1px solid var(--rule);
+    background:linear-gradient(to bottom,rgba(92,233,255,.04),transparent 140px)}
+  .shead .id{font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--sand);text-shadow:0 0 8px rgba(255,158,44,.6);
+    margin-left:auto;font-family:"Orbitron",monospace;font-weight:500}
+  @media(max-width:600px){.shead{margin-bottom:34px}.shead .id{margin-left:0;flex-basis:100%}}
+
+  /* ── EXPERIENCE ── */
+  .job{display:grid;grid-template-columns:210px 1fr;gap:40px;padding:32px 0 32px 26px;border-top:1px solid rgba(92,233,255,.07);position:relative}
+  .job::before{content:"";position:absolute;left:0;top:0;bottom:0;width:1px;
+    background:linear-gradient(to bottom,transparent,var(--teal) 20%,var(--teal) 80%,transparent);opacity:.35}
+  .job::after{content:"";position:absolute;left:-4px;top:40px;width:9px;height:9px;border-radius:50%;
+    background:var(--sand);box-shadow:var(--glow-o);animation:pulse 2.6s ease-in-out infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 4px rgba(255,158,44,.6)}50%{box-shadow:0 0 10px rgba(255,158,44,1),0 0 26px rgba(255,158,44,.5)}}
+  /* was `.job:first-of-type`, which never matched because .shead is also a div */
+  .shead + .job{border-top:0}
+  .job .when b{display:block;font-family:"JetBrains Mono",monospace;font-size:12px;
+    color:var(--sand);text-shadow:0 0 8px rgba(255,158,44,.55);letter-spacing:.04em;margin-bottom:8px}
+  .job .when span{font-size:12.5px;color:var(--ink-faint);line-height:1.55;display:block}
+  .job h3{font-size:clamp(19px,2.3vw,26px);font-weight:600;letter-spacing:-.02em;line-height:1.25;margin-bottom:7px}
+  .job .org{font-family:"Archivo",sans-serif;font-weight:500;font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--teal);margin-bottom:18px;text-shadow:0 0 8px rgba(92,233,255,.4)}
+  .job ul{list-style:none;display:grid;gap:11px;max-width:760px}
+  .job li{text-shadow:0 0 8px var(--bg),0 0 3px var(--bg);font-size:14.8px;line-height:1.68;color:var(--ink-dim);padding-left:20px;position:relative}
+  .job li::before{content:"▸";position:absolute;left:0;top:0;color:var(--teal);font-size:12px;text-shadow:0 0 6px var(--teal)}
+  .job li b{color:var(--ink);font-weight:500}
+  .more{margin-top:16px}
+  .more summary{cursor:pointer;width:fit-content;padding:6px 0;font-family:"JetBrains Mono",monospace;font-size:11px;
+    letter-spacing:.12em;text-transform:uppercase;color:var(--teal)}
+  .more summary:hover{text-shadow:0 0 8px rgba(92,233,255,.7)}
+  .more summary:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+  .more ul{margin-top:12px}
+  @media(max-width:820px){.job{grid-template-columns:1fr;gap:14px;padding:26px 0 26px 20px}}
+
+  /* ── ARTSTATION GALLERY ── */
+  .gal-head{display:flex;align-items:center;gap:14px;margin-bottom:22px;flex-wrap:wrap}
+  .gal-head .n{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--ink-faint)}
+  .filters{display:flex;gap:7px;flex-wrap:wrap;margin-left:auto}
+  @media(max-width:600px){.filters{margin-left:0}}
+  .filters button{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.14em;
+    text-transform:uppercase;padding:7px 13px;border-radius:999px;cursor:pointer;
+    background:transparent;border:1px solid var(--rule);color:var(--ink-faint);transition:.22s}
+  .filters button:hover{color:var(--ink);border-color:var(--ink-faint)}
+  .filters button.on{background:var(--teal);border-color:var(--teal);color:#02060B;box-shadow:var(--glow)}
+  .filters button i{font-style:normal;margin-left:7px;padding-left:7px;
+    border-left:1px solid rgba(230,238,240,.18);color:var(--teal);
+    font-size:9.5px;letter-spacing:.06em;transition:.22s}
+  .filters button.on i{color:rgba(10,16,19,.55);border-left-color:rgba(10,16,19,.2)}
+  .filters button:hover i{color:var(--teal)}
+  .filters button.on:hover i{color:rgba(10,16,19,.55)}
+
+  .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+  @media(max-width:520px){.gal{grid-template-columns:repeat(2,1fr);gap:8px}}
+  .gal,.grid{perspective:1200px}
+  .tilt{transform:perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry));
+    transition:transform .45s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .3s;will-change:transform}
+  .tilt.tilting{transition:transform .08s linear,border-color .3s,box-shadow .3s}
+  /* moving specular highlight that follows the pointer */
+  .tilt::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:4;opacity:0;transition:opacity .3s;
+    background:radial-gradient(240px circle at var(--mx,50%) var(--my,50%),rgba(92,233,255,.22),transparent 60%)}
+  .tilt:hover::after{opacity:1}
+  .art{position:relative;border-radius:4px;overflow:hidden;background:var(--panel-2);
+    border:1px solid rgba(92,233,255,.12);aspect-ratio:4/3;cursor:pointer;
+    animation:tileIn .55s cubic-bezier(.2,.8,.2,1) backwards}
+  @keyframes tileIn{from{opacity:0;transform:perspective(900px) rotateY(-22deg) translateZ(-60px)}}
+  .art:hover,.art:focus-visible{border-color:var(--teal);box-shadow:var(--glow),inset 0 0 0 1px rgba(92,233,255,.25)}
+  .art canvas,.art > img{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .art > img{object-fit:cover}
+  .art .meta{position:absolute;inset:auto 0 0 0;padding:34px 14px 12px;
+    background:linear-gradient(to top,rgba(10,16,19,.94),rgba(10,16,19,0));
+    transform:translateY(6px);opacity:0;transition:.3s}
+  .art:hover .meta,.art:focus-visible .meta{transform:none;opacity:1}
+  /* touch devices have no hover — keep captions visible */
+  @media(hover:none){.art .meta{transform:none;opacity:1;padding-top:22px}}
+  .art .meta b{display:block;font-size:13.5px;font-weight:600;letter-spacing:-.01em}
+  .art .meta span{font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--teal);margin-top:4px;display:block}
+  .art .splitwrap{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr}
+  .art .splitwrap .half{position:relative;overflow:hidden;background:#0D1418}
+  .art .splitwrap .half + .half{border-left:1px solid rgba(92,233,255,.22)}
+  .art .splitwrap .half img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+  .art .splitwrap .half.alt{background:
+    radial-gradient(circle at 50% 42%,rgba(92,233,255,.16),transparent 68%),#0B1215}
+  .art .splitwrap .half.alt img{object-fit:contain;padding:8px}
+  .art .tagpill{position:absolute;top:10px;left:10px;font-family:"JetBrains Mono",monospace;
+    font-size:9px;letter-spacing:.14em;text-transform:uppercase;padding:4px 8px;border-radius:3px;
+    background:rgba(10,16,19,.7);color:var(--ink-dim);backdrop-filter:blur(4px)}
+  .art .rel{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;
+    align-items:flex-end;gap:5px;z-index:3}
+  .art .rel b{font-family:"JetBrains Mono",monospace;font-size:8.5px;font-weight:500;
+    letter-spacing:.16em;text-transform:uppercase;padding:4px 8px;border-radius:3px;
+    backdrop-filter:blur(4px);display:flex;align-items:center;gap:5px;line-height:1}
+  .art .rel b.ship{background:rgba(255,158,44,.16);color:var(--sand);
+    border:1px solid rgba(255,158,44,.42)}
+  .art .rel b.thesis{background:rgba(92,233,255,.13);color:var(--teal);
+    border:1px solid rgba(92,233,255,.38)}
+  .art .rel b::before{content:"";width:4px;height:4px;border-radius:50%;background:currentColor;
+    flex:none;opacity:.9}
+  .rel-key{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-top:16px;
+    font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--ink-faint)}
+  .rel-key i{font-style:normal;display:flex;align-items:center;gap:7px}
+  .rel-key i::before{content:"";width:6px;height:6px;border-radius:50%;flex:none}
+  .rel-key i.k-ship::before{background:var(--sand)}
+  .rel-key i.k-thesis::before{background:var(--teal)}
+  .gal-cta{margin-top:24px;display:flex;gap:12px;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;gap:10px;padding:13px 22px;border-radius:999px;
+    font-size:12.5px;font-weight:600;letter-spacing:.02em;transition:.25s;border:1px solid var(--rule)}
+  .btn.pri{background:var(--teal);border-color:var(--teal);color:#02060B;box-shadow:var(--glow)}
+  .btn.pri:hover{background:#8FF2FF;box-shadow:0 0 10px rgba(92,233,255,.9),0 0 34px rgba(92,233,255,.45)}
+  .btn.sec{color:var(--ink-dim);border-color:rgba(92,233,255,.3)}
+  .btn.sec:hover{color:var(--teal);border-color:var(--teal);box-shadow:var(--glow);text-shadow:0 0 6px rgba(92,233,255,.6)}
+
+  /* ── REELS ── */
+  .reels{display:grid;grid-template-columns:1.55fr .95fr;gap:22px;align-items:start}
+  @media(max-width:900px){.reels{grid-template-columns:1fr}}
+  .player{border:1px solid rgba(92,233,255,.28);border-radius:4px;overflow:hidden;background:#000;box-shadow:0 0 30px rgba(92,233,255,.1)}
+  .player .frame{position:relative;aspect-ratio:16/9;background:#000;cursor:pointer}
+  .player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .player .vcap{padding:18px 20px;background:var(--panel);border-top:1px solid var(--rule);
+    display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+  .player .vcap b{display:block;font-size:16px;font-weight:600;letter-spacing:-.015em}
+  .player .vcap p{font-size:13.4px;color:var(--ink-dim);line-height:1.6;margin-top:6px}
+  #ytPoster{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;background:#0a1013;z-index:3}
+  #ytThumb{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55}
+  #ytPlayBtn{width:68px;height:68px;background:var(--sand);box-shadow:var(--glow-o);border-radius:50%;display:flex;align-items:center;
+    justify-content:center;transition:.2s}
+  #ytPoster:hover #ytPlayBtn{transform:scale(1.1)}
+  #ytEscape{display:none;position:absolute;left:0;right:0;top:0;z-index:6;padding:12px 14px;
+    background:linear-gradient(to bottom,rgba(2,6,11,.96),rgba(2,6,11,.72),transparent);
+    align-items:center;gap:12px;flex-wrap:wrap}
+  .plist{border:1px solid rgba(92,233,255,.2);border-radius:4px;overflow:hidden;background:var(--panel);backdrop-filter:blur(6px);
+    max-height:520px;overflow-y:auto}
+  @media(max-width:900px){.plist{max-height:380px}}
+  .plist .ph{padding:14px 18px;border-bottom:1px solid var(--rule);
+    font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.2em;
+    text-transform:uppercase;color:var(--teal);position:sticky;top:0;background:var(--panel);z-index:2;
+    display:flex;align-items:center;justify-content:space-between;}
+  .plist .ph a{color:var(--teal);text-decoration:underline;text-underline-offset:3px;font-size:9px;}
+  .ptrack{display:flex;gap:12px;padding:12px 16px;cursor:pointer;align-items:center;width:100%;
+    text-align:left;background:transparent;border:0;color:inherit;font:inherit;
+    border-bottom:1px solid rgba(230,238,240,.07);transition:.22s;text-decoration:none}
+  .ptrack:hover,.ptrack.active-yt{background:var(--panel-2)}
+  .ptrack.active-yt .idx{color:var(--teal);text-shadow:0 0 8px var(--teal)}
+  .ptrack .idx{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-faint);width:20px;flex:none}
+  .ptrack .txt b{display:block;font-size:13.6px;font-weight:600;letter-spacing:-.01em;line-height:1.35}
+  .ptrack .txt span{font-family:"JetBrains Mono",monospace;font-size:9.5px;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--ink-faint);margin-top:4px;display:block}
+  .ptrack .thumb{width:72px;height:42px;border-radius:3px;flex:none;overflow:hidden;
+    background:var(--panel-2);border:1px solid var(--rule);display:flex;align-items:center;
+    justify-content:center;position:relative;}
+  .ptrack .thumb canvas,.ptrack .thumb img{position:absolute;inset:0;width:100%;height:100%}
+  .ptrack .thumb img{object-fit:cover;opacity:.8}
+  .ptrack .thumb .play{position:relative;z-index:2;width:0;height:0;
+    border-style:solid;border-width:6px 0 6px 11px;
+    border-color:transparent transparent transparent rgba(255,255,255,.7);}
+  .yt-notice{background:rgba(92,233,255,.06);border:1px solid rgba(92,233,255,.22);
+    border-radius:4px;padding:12px 16px;margin-bottom:18px;font-size:13px;
+    color:var(--ink-dim);line-height:1.55;display:flex;gap:10px;align-items:flex-start}
+  .yt-notice svg{flex:none;margin-top:2px}
+
+  /* ── LIGHTBOX ── */
+  .lb{position:fixed;inset:0;z-index:200;background:rgba(2,6,11,.94);backdrop-filter:blur(10px);
+    display:none;place-items:center;padding:34px}
+  @media(max-width:600px){.lb{padding:16px}}
+  .lb.open{display:grid}
+  .lb-inner{max-width:900px;width:100%}
+  .lb-stage{aspect-ratio:4/3;border:1px solid rgba(92,233,255,.35);box-shadow:var(--glow);border-radius:6px;overflow:hidden;
+    background:var(--panel-2);position:relative}
+  .lb-stage canvas{position:absolute;inset:0;width:100%;height:100%}
+  .lb-bar{display:flex;gap:16px;align-items:center;margin-top:16px;flex-wrap:wrap}
+  .lb-bar b{font-size:18px;font-weight:600;letter-spacing:-.02em}
+  .lb-bar span{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.18em;
+    text-transform:uppercase;color:var(--teal)}
+  .lb-bar .x{margin-left:auto;cursor:pointer;color:var(--ink-dim);font-size:22px;line-height:1;padding:6px;
+    background:transparent;border:0}
+  .lb-bar .x:hover{color:var(--teal)}
+
+  /* ── PROJECTS ── */
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:18px}
+  .proj{background:var(--panel);border:1px solid rgba(92,233,255,.12);border-radius:4px;
+    overflow:hidden;display:flex;flex-direction:column;position:relative;backdrop-filter:blur(6px)}
+  .proj:hover{border-color:var(--teal);box-shadow:var(--glow),inset 0 0 0 1px rgba(92,233,255,.2)}
+  .proj .viz{height:158px;background:var(--panel-2);position:relative;border-bottom:1px solid var(--rule)}
+  .proj .viz::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:var(--teal);
+    box-shadow:var(--glow);transform:scaleX(0);transform-origin:left;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+  .proj:hover .viz::after{transform:scaleX(1)}
+  .proj h3{text-shadow:0 0 1px rgba(232,247,251,.3)}
+  .proj .viz canvas{width:100%;height:100%;display:block}
+  .proj .stat{position:absolute;top:12px;left:12px;font-family:"JetBrains Mono",monospace;
+    font-size:8.5px;letter-spacing:.16em;text-transform:uppercase;padding:4px 8px;border-radius:3px;
+    background:rgba(10,16,19,.7);backdrop-filter:blur(4px);color:var(--ink-dim);z-index:2}
+  .proj .stat.live{color:var(--sand);border:1px solid rgba(255,158,44,.5);background:rgba(255,158,44,.12);box-shadow:0 0 10px rgba(255,158,44,.3)}
+  .proj .stat.indie{color:var(--teal);border:1px solid rgba(92,233,255,.45);background:rgba(92,233,255,.1);box-shadow:0 0 10px rgba(92,233,255,.3)}
+  .proj .body{padding:22px;flex:1;display:flex;flex-direction:column}
+  .proj h3{font-size:18.5px;font-weight:600;letter-spacing:-.015em;margin-bottom:9px}
+  .proj p{font-size:14px;line-height:1.62;color:var(--ink-dim);flex:1}
+  .proj .tools{margin-top:16px;padding-top:14px;border-top:1px solid var(--rule);
+    font-family:"JetBrains Mono",monospace;font-size:10.5px;letter-spacing:.06em;color:var(--ink-faint);line-height:1.7}
+
+  /* ── SKILLS ── */
+  .skills{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1px;
+    background:var(--rule);border:1px solid var(--rule);border-radius:4px;overflow:hidden}
+  .skills > div{background:rgba(2,6,11,.75);padding:26px 24px;transition:.3s;backdrop-filter:blur(6px)}
+  .skills > div:hover{background:rgba(92,233,255,.06);box-shadow:inset 0 0 40px rgba(92,233,255,.06)}
+  .skills h4{font-family:"JetBrains Mono",monospace;font-size:10.5px;letter-spacing:.2em;
+    text-transform:uppercase;color:var(--teal);margin-bottom:16px;text-shadow:0 0 8px rgba(92,233,255,.5)}
+  .skills li{list-style:none;font-size:14px;color:var(--ink-dim);padding:8px 0;
+    border-bottom:1px solid rgba(230,238,240,.07);line-height:1.5}
+  .skills li:last-child{border:0}
+
+  /* ── TWO-COL LISTS (edu / recognition / pubs) ── */
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:44px}
+  @media(max-width:840px){.cols{grid-template-columns:1fr;gap:34px}}
+  .blk h4{font-family:"JetBrains Mono",monospace;font-size:10.5px;letter-spacing:.2em;
+    text-transform:uppercase;color:var(--sand);margin-bottom:18px;text-shadow:0 0 8px rgba(255,158,44,.5)}
+  .blk h4 + h4,.blk .row + h4{margin-top:34px}
+  .blk .row{padding:16px 0;border-top:1px solid rgba(230,238,240,.08)}
+  /* was `.row:first-of-type`, which only cleared the border under the FIRST h4 */
+  .blk h4 + .row{border-top:0}
+  .blk .row h5{font-size:15.5px;font-weight:600;margin-bottom:5px;letter-spacing:-.01em}
+  .blk .row p{font-size:13.6px;color:var(--ink-dim);line-height:1.6}
+  .blk .row .yr{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-faint);margin-top:6px;display:block}
+
+  /* ── CONTACT ── */
+  .contact{padding-block:92px 56px;border-top:1px solid var(--rule)}
+  .contact h2{font-family:"Orbitron","Archivo",sans-serif;font-weight:600;
+    font-size:clamp(28px,5.6vw,72px);line-height:1.08;letter-spacing:.03em;margin-bottom:12px;text-transform:uppercase}
+  .contact h2 em{font-style:normal;color:var(--teal);text-shadow:0 0 12px rgba(92,233,255,.9),0 0 40px rgba(92,233,255,.45)}
+  .clist{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;
+    background:var(--rule);border:1px solid var(--rule);margin-top:44px;border-radius:4px;overflow:hidden}
+  .clist a,.clist div{background:rgba(2,6,11,.78);padding:22px;display:block;transition:.28s;backdrop-filter:blur(6px)}
+  .clist > :last-child{grid-column:span 2}
+  .clist a:hover{background:var(--teal);color:#02060B;box-shadow:var(--glow);position:relative;z-index:2}
+  .clist span{display:block;font-family:"JetBrains Mono",monospace;font-size:10px;
+    letter-spacing:.2em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:9px}
+  .clist a:hover span{color:rgba(10,16,19,.6)}
+  .clist b{font-size:15px;font-weight:600;letter-spacing:-.01em;word-break:break-word}
+
+  @media(max-width:900px){.clist{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:560px){.clist{grid-template-columns:1fr}.clist > :last-child{grid-column:auto}}
+
+  footer{padding-block:26px 40px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;
+    border-top:1px solid var(--rule);font-family:"JetBrains Mono",monospace;
+    font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-faint)}
+
+  .cur{position:fixed;left:0;top:0;width:26px;height:26px;margin:-13px 0 0 -13px;border:1.5px solid var(--teal);border-radius:50%;
+    pointer-events:none;z-index:999;box-shadow:0 0 10px rgba(92,233,255,.5);transition:width .2s,height .2s,margin .2s,border-color .2s;opacity:0}
+  .cur::after{content:"";position:absolute;left:50%;top:50%;width:3px;height:3px;margin:-1.5px;background:var(--sand);border-radius:50%;box-shadow:0 0 6px var(--sand)}
+  .cur.hot{width:44px;height:44px;margin:-22px 0 0 -22px;border-color:var(--sand)}
+  @media(hover:none){.cur{display:none}}
+  .reveal{opacity:0;transform:perspective(1100px) rotateX(-9deg) translateY(30px);transform-origin:50% 0;
+    transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+  .reveal.in{opacity:1;transform:none;animation:mat .7s steps(1,end)}
+  @keyframes mat{0%{filter:brightness(2.2) saturate(1.6)}25%{filter:brightness(1)}40%{filter:brightness(1.6)}55%{filter:none}100%{filter:none}}
+
+  @media(prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .reveal{opacity:1;transform:none;transition:none;animation:none}
+    *,*::before,*::after{transition-duration:.01ms!important;animation:none!important}
+    #bgc{display:none}
+    .tilt{transform:none!important}
+    .cur,.reticle,.hud b{display:none}
+  }
+</style>
+</head>
+<body>
+
+<canvas id="bgc" aria-hidden="true"></canvas>
+<div class="cur" id="cur" aria-hidden="true"></div>
+
+<nav aria-label="Site">
+  <a href="#top" class="mark" aria-label="Back to top">BC</a>
+  <div class="rail">
+    <a href="#gallery">Portfolio</a>
+    <a href="#reels">Reels</a>
+    <a href="#exp">Experience</a>
+    <a href="#proj">Projects</a>
+    <a href="#stack">Stack</a>
+    <a href="#record">Record</a>
+    <a href="#contact">Contact</a>
+  </div>
+  <div class="prog" aria-hidden="true"><i id="pf"></i></div>
+</nav>
+
+<main>
+<header class="wrap" id="top">
+  <div class="hud" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></div>
+  <div class="reticle" aria-hidden="true">
+    <svg viewBox="0 0 200 200" fill="none" stroke="#5CE9FF" stroke-width="1">
+      <g class="r1"><circle cx="100" cy="100" r="92" stroke-dasharray="6 10"/><circle cx="100" cy="100" r="72" stroke-dasharray="40 200" stroke-width="2"/></g>
+      <g class="r2"><circle cx="100" cy="100" r="54" stroke-dasharray="2 6"/><path d="M100 30v18M100 152v18M30 100h18M152 100h18" stroke="#FF9E2C" stroke-width="2"/></g>
+      <g class="r3"><polygon points="100,62 133,81 133,119 100,138 67,119 67,81" stroke-dasharray="90 30"/></g>
+      <circle cx="100" cy="100" r="3" fill="#FF9E2C" stroke="none"/>
+    </svg>
+  </div>
+  <div class="readout" aria-hidden="true">
+    <span class="o">Grid online</span>
+    <span id="hudClock">--:--:-- UTC</span>
+    <span>36.85°N 75.98°W · Virginia Beach</span>
+    <span>ODU · VMASC · OERI</span>
+    <span id="hudStat">Est. 2006</span>
+  </div>
+  <h1>Bratislav<br><em>“BaTo”</em> Cvijetic</h1>
+  <div class="h1sub">Research Scientist &amp; Technical Artist — Illustrator / Animator / Educator</div>
+
+  <div class="gal-cta hero-cta">
+    <a class="btn pri" id="heroReel" href="https://www.youtube.com/watch?v=kt7UegOhJ7s">▶ Watch reel</a>
+    <a class="btn sec" href="#gallery">View portfolio</a>
+  </div>
+
+  <div class="hero-lower">
+    <div>
+      <p class="lede">Twenty years building <b>3D content, simulations, and immersive AR/VR environments</b> for defense, maritime, and higher-education programs — game assets, character rigging, and real-time work in Unity, Unreal, and Three.js, alongside teaching game design at <b>Old Dominion University</b>.</p>
+      <p class="lede">The Smart Warehouse 5G Network project with VT-ARC earned formal recognition that reached <b>Pentagon officials</b>; other work has shown at the <b>Barry Art Museum</b> and <b>I/ITSEC</b>. Current focus: interactive web tools, autonomy visualizations for ODU's Virginia Institute for Spaceflight &amp; Autonomy, and <b>captaining VMASC's research vessel</b> for the WAM-V autonomous surface vehicle program.</p>
+    </div>
+    <div class="facts">
+      <div><span class="k">Experience</span><span class="v t">20+ years</span></div>
+      <div><span class="k">Degrees</span><span class="v">MFA Animation, SCAD<br>BFA Illustration, UNCC</span></div>
+      <div><span class="k">Teaching</span><span class="v">GDES 466 — World Building<br>ODU, annually since 2020</span></div>
+      <div><span class="k">License</span><span class="v t">USCG OUPV6 (Six-Pack)</span></div>
+      <div><span class="k">Largest program</span><span class="v">VNurse — $4.2M DoD</span></div>
+      <div><span class="k">Reel</span><span class="v t">@BaToArtista</span></div>
+    </div>
+  </div>
+
+  <div class="caps">
+    <span class="cap">Illustration</span><span class="cap">2D/3D Animation</span><span class="cap">Character Rigging &amp; Skinning</span>
+    <span class="cap">Modeling · Sculpting · Texturing</span><span class="cap">Game Asset Creation</span><span class="cap">Unity</span>
+    <span class="cap">Unreal</span><span class="cap">Three.js</span><span class="cap">AR / VR / XR</span><span class="cap">Motion Capture</span>
+    <span class="cap">Photogrammetry &amp; 3D Scanning</span><span class="cap">Compositing &amp; Video</span><span class="cap">Web Development</span>
+    <span class="cap">Graphic Design</span><span class="cap">Storyboarding</span><span class="cap">Environment Design</span>
+    <span class="cap">Curriculum Development</span>
+  </div>
+</header>
+
+<section id="gallery" class="wrap">
+  <div class="shead reveal"><h2>Portfolio</h2><span class="id">01 — ArtStation / batonimator</span></div>
+  <div class="gal-head reveal">
+    <span class="n" id="artCount" aria-live="polite"></span>
+    <div class="filters" id="filters" role="group" aria-label="Filter artworks">
+      <button class="on" data-f="all" aria-pressed="true">All</button>
+      <button data-f="3d">3D / Environment</button>
+      <button data-f="char">Character</button>
+      <button data-f="xr">XR / Sim</button>
+      <button data-f="trad">Traditional</button>
+      <button data-f="tale">Fairy Tales</button>
+      <button data-f="sketch">Sketchbook</button>
+      <button data-f="2d">Illustration</button>
+    </div>
+  </div>
+  <div class="gal" id="gal"></div>
+  <div class="rel-key reveal">
+    <span>Release key</span>
+    <i class="k-ship">Shipped — iTunes Store / public release</i>
+    <i class="k-thesis">Thesis — master's committee project</i>
+  </div>
+  <div class="gal-cta reveal">
+    <a class="btn pri" href="https://www.artstation.com/batonimator" target="_blank" rel="noopener">View full ArtStation portfolio ↗</a>
+    <a class="btn sec" href="https://www.artstation.com/batonimator" target="_blank" rel="noopener">batonimator.artstation.com</a>
+  </div>
+</section>
+
+<section id="reels" class="wrap">
+  <div class="shead reveal"><h2>Demo reels &amp; playlists</h2><span class="id">02 — @BaToArtista</span></div>
+  <div class="yt-notice reveal">
+    <svg width="16" height="16" fill="none" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="#5CE9FF" stroke-width="1.5"/><path d="M12 8v4m0 4h.01" stroke="#5CE9FF" stroke-width="1.5" stroke-linecap="round"/></svg>
+    <span><b>9 videos</b> play in the page — pick one from the list and press play. In some regions (EU/UK and similar) YouTube shows a one-time <b>“Before you continue”</b> consent screen that blocks embeds. If a player stays dark, use <b>Open on YouTube ↗</b>, accept once there, and the embeds here will play afterwards.</span>
+  </div>
+  <div class="reels reveal">
+    <div class="player">
+      <div class="frame" id="ytFrame">
+        <div id="ytPoster" role="button" tabindex="0" aria-label="Play video">
+          <img id="ytThumb" src="https://i.ytimg.com/vi/Ab2jpIdzHHc/hqdefault.jpg" alt="" loading="lazy" decoding="async" onerror="this.style.display='none'">
+          <div style="position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:14px;">
+            <div id="ytPlayBtn">
+              <div style="width:0;height:0;border-style:solid;border-width:14px 0 14px 26px;border-color:transparent transparent transparent #02060B;margin-left:6px;"></div>
+            </div>
+            <span style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:rgba(230,238,240,.7);">Play</span>
+          </div>
+        </div>
+        <iframe id="ytIframe" style="display:none" title="Demo reel player"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowfullscreen></iframe>
+        <div id="ytEscape">
+          <span style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:rgba(230,238,240,.75)">Seeing a consent screen?</span>
+          <a id="ytEscapeLink" href="https://www.youtube.com/watch?v=Ab2jpIdzHHc" target="_blank" rel="noopener" style="margin-left:auto;font-size:12px;font-weight:600;padding:8px 15px;border-radius:999px;background:#5CE9FF;color:#02060B;box-shadow:var(--glow);">Watch on YouTube ↗</a>
+        </div>
+      </div>
+      <div class="vcap">
+        <div>
+          <b id="reelTitle">Kwizopia Demo</b>
+          <p id="reelDesc">A 3D quiz game that helps students reinforce knowledge at their own pace. Players compete against a virtual character across more than 500 questions. Built at the NSU Creative Gaming &amp; Simulation Lab.</p>
+        </div>
+        <a id="ytOpenLink" href="https://www.youtube.com/watch?v=Ab2jpIdzHHc" target="_blank" rel="noopener" class="btn sec" style="white-space:nowrap;flex:none">Open on YouTube ↗</a>
+      </div>
+    </div>
+    <div class="plist">
+      <div class="ph">
+        <span>9 playable · @BaToArtista</span>
+        <a href="https://www.youtube.com/@BaToArtista/playlists" target="_blank" rel="noopener">All playlists ↗</a>
+      </div>
+      <div id="tracks"></div>
+    </div>
+  </div>
+  <div class="gal-cta reveal">
+    <a class="btn pri" href="https://www.youtube.com/@BaToArtista/playlists" target="_blank" rel="noopener">All playlists on YouTube ↗</a>
+    <a class="btn sec" href="https://www.youtube.com/@BaToArtista" target="_blank" rel="noopener">youtube.com/@BaToArtista</a>
+  </div>
+</section>
+
+<section id="exp" class="wrap">
+  <div class="shead reveal"><h2>Professional experience</h2><span class="id">03 — Track record</span></div>
+
+  <div class="job reveal">
+    <div class="when"><b>2026 — PRESENT</b><span>Old Dominion University<br>VMASC · OERI</span></div>
+    <div>
+      <h3>Research Scientist · Research Vessel Captain · Co-Principal Investigator</h3>
+      <div class="org">Virginia Modeling, Analysis &amp; Simulation Center — Office of Enterprise Research and Innovation</div>
+      <ul>
+        <li>Co-PI and Lead Project Scientist on funded VMASC/OERI work, spanning workforce training content and digital analytics tools.</li>
+        <li>Build interactive web tools, including Three.js maps and scroll-driven pages, shipped as WordPress shortcode plugins.</li>
+        <li>Develop visualizations for ODU's <b>Virginia Institute for Spaceflight &amp; Autonomy (VISA)</b> and UxV programs — including a Three.js site concept with an orbital hero scene, radar-style canvas, and scroll-triggered animation.</li>
+        <li>Support MSME, TELL VR, MEET, and Maritime Trades Magnet with visual design, 3D assets, and animation; mentor student contributors on VR asset creation.</li>
+        <li>Produce Unity-rendered Risk &amp; Decision Analytics VDEM animations and an AI-assisted promotional video for the <b>$8M SATTL</b> initiative.</li>
+        <li>Captain the research vessel — <b>OUPV6 (Six-Pack) licensed</b> — operating the WAM-V autonomous surface vehicle and a 19-ft support boat for ongoing marine research.</li>
+        <li>Serve on the VMASC Executive Director search committee; support cross-organization efforts such as the Discipline Graph visualization.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="job reveal">
+    <div class="when"><b>2020 — PRESENT</b><span>Old Dominion University<br>Interdisciplinary Game Studies &amp; Design</span></div>
+    <div>
+      <h3>Adjunct Faculty — Game Design &amp; 3D Animation</h3>
+      <div class="org">Old Dominion University</div>
+      <ul>
+        <li>Wrote and teach <b>GDES 466 "World Building"</b> annually — an industry-pipeline course from concept design through final render in Unity and Unreal.</li>
+        <li>Produce student and faculty demo reels for the program; one became an ODU communications feature that has drawn additional students and interns into game design and VMASC/OERI.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="job reveal">
+    <div class="when"><b>2020 — 2026</b><span>ODU — VMASC<br>Suffolk, VA</span></div>
+    <div>
+      <h3>Lead Project Scientist — Graphics and Animation</h3>
+      <div class="org">Virginia Modeling, Analysis &amp; Simulation Center</div>
+      <ul>
+        <li>Delivered visual design, 3D assets, and animation across a funded-research portfolio spanning <b>digital shipbuilding (GoVA)</b>, cybersecurity training (Referencer, Cloudes, Platypus Orator, Smart Warehouse 5G), and public-health/bioethics work.</li>
+        <li>Produced the Unity-rendered <b>Smart Warehouse 5G Network</b> storyboard and video that earned formal recognition from VT-ARC, reaching Pentagon officials.</li>
+        <li>Built hyper-real Unreal Engine VR for the Epic-funded <b>Maritime Career Experience</b>, including a 3D scan and reconstruction of the battleship <b>USS Wisconsin</b> at Nauticus Norfolk.</li>
+        <li>Supported WAM-V and VRIF autonomous-surface-vehicle research and the <b>David / David 2.0</b> robotics project — concept, modeling, and physical finishing — exhibited at the Barry Art Museum and I/ITSEC.</li>
+        <li>Recruited and mentored ODU interns yearly — <b>12+ in a single summer</b> — and coached two SkillsUSA students to a <b>5th-place national finish</b>.</li>
+      </ul>
+      <details class="more"><summary>5 more from this role</summary>
+      <ul>
+        <li>Built <b>Coastal Coders</b> (DSB+STEM), a K-12 coding and game-design title, from concept to 2024 release; created graphics, training videos, and mini-games for COVA Map and its MEET successor.</li>
+        <li>Retopologized and animated the Big Blue mascot; contributed to the <b>"Vika Mammoth"</b> grant recreating a mammoth mechanically and in VR with Serbian research partners.</li>
+        <li>Developed a VR second-language learning environment (<b>TELL VR</b>, for DoDEA) and industry-standard VDEM animations rendered in Unity.</li>
+        <li>Led VMASC's Artist-in-Residence and Inclusive Arts Research programs, co-organized four consecutive <b>STEAM on Spectrum</b> sensory-friendly events, and founded the weekly Stress-Free Art Workshop during COVID-19 (featured in ODU News).</li>
+        <li>Produced annual demo reels, marketing collateral, and I/ITSEC booth graphics, including 25th-anniversary commemorative coins and banners.</li>
+      </ul></details>
+    </div>
+  </div>
+
+  <div class="job reveal">
+    <div class="when"><b>2016 — 2020</b><span>ODU — VMASC<br>Suffolk, VA</span></div>
+    <div>
+      <h3>Senior Project Scientist — Graphics and Animation</h3>
+      <div class="org">Virginia Modeling, Analysis &amp; Simulation Center</div>
+      <ul>
+        <li>Created 3D graphics and animation for funded and internal research: <b>Çatalhöyük</b> (Neolithic-town VR), <b>ZAP</b> (Zika Awareness &amp; Prevention), a Non-Lethal Weapons training project, the <b>NATO DTAG</b> VR experience, Robert's Ridge, the Barry Art Museum, GRID, Sph3-ro, and a digital shipbuilding video for the GoVA lab.</li>
+        <li>Built the Future Living Project's 3D environment and a <b>Social Determinants of Health</b> VR simulation with subject-matter experts.</li>
+        <li>Designed the <b>Kinect-based sensory-friendly games</b> for Steam/Night on Spectrum and co-organized the 2nd STEAM on Spectrum community event.</li>
+        <li>Founded and led the VMASC <b>Artist-in-Residence</b> program at VMASC and the Perry Library; supported the Emergent Inquiry Exhibit.</li>
+        <li>Supported the Brooks Crossing iLab grand opening; represented VMASC/ODU at the 25th ASNE-SIKA Ultimate Build-A-Boat Challenge and I/ITSEC 2019.</li>
+        <li>Produced a <b>360° video capture of the ODU campus</b> for Distance Learning and 3D content for a cybersecurity game teaching DoS/DDoS concepts; authored ODU's 400-level game design course.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="job reveal">
+    <div class="when"><b>2010 — 2015</b><span>Norfolk State University<br>CGS Lab · Norfolk, VA</span></div>
+    <div>
+      <h3>Research Associate — Graphics and Animation</h3>
+      <div class="org">Creative Gaming &amp; Simulation Lab <span style="font-style:normal;color:var(--ink-faint)">· + Adjunct Faculty, Graphic Design (2015)</span></div>
+      <ul>
+        <li>Supervised, mentored, and taught undergraduate and graduate engineering students in 3DS Max, Photoshop, and ShiVa 3D.</li>
+        <li>Designed graphics and animation for <b>VNurse</b>, a <b>$4.2M DoD-funded</b> nurse-training simulation.</li>
+        <li>Developed graphics for iOcean, iAstro, iChem, Kwizopia, KemQuest, and Blood Feud 3D — <b>five titles shipped on the iTunes Store</b>: VNurse, Kwizopia, iOcean, iAstro, and Blood Feud 3D.</li>
+        <li>Lead coordinator of the <b>Motion Capture lab</b> — 14 Vicon T20/T40 cameras and 2 Vicon CARA head mounts; served on <b>eight</b> engineering master's thesis committees.</li>
+        <li>Taught advanced graphic design courses at NSU's Division of Fine Arts and authored course syllabi.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="job reveal">
+    <div class="when"><b>2008 — 2010</b><span>Freelance &amp; academic<br>VA / NC / GA</span></div>
+    <div>
+      <h3>Freelance 3D Artist · Web Developer · Teaching Assistant</h3>
+      <div class="org">Privateer Industries · EDC Inc. · SCAD</div>
+      <ul>
+        <li>Produced the launch video for <b>Privateer Industries</b> — an amphibious plane animated across land, water, and air, composited with Maya mental ray.</li>
+        <li>Built EDC Inc.'s website, photographed and retouched <b>200+ products</b>, and produced a Flash intro animation.</li>
+        <li>Modeled, textured, rigged, and skinned a 3D quadruped to client specification.</li>
+        <li>Taught and tutored SCAD students in Photoshop, Illustrator, and Maya; maintained the lab's PC/Mac systems.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="proj" class="wrap">
+  <div class="shead reveal"><h2>Selected simulation, game &amp; XR work</h2><span class="id">04 — Project files</span></div>
+  <div class="grid">
+    <article class="proj reveal tilt">
+      <span class="stat indie">Independent · In development</span>
+      <div class="viz"><canvas data-mode="13"></canvas></div>
+      <div class="body">
+        <h3>Train Station Food Court — VR</h3>
+        <p>A Unity 6 VR environment for Meta Quest 3. Current work centers on optimizing baked lighting for standalone headset hardware.</p>
+        <div class="tools">UNITY 6 · META QUEST 3 · BAKED LIGHTING</div>
+      </div>
+    </article>
+    <article class="proj reveal tilt">
+      <div class="viz"><canvas data-mode="0"></canvas></div>
+      <div class="body">
+        <h3>NATO DTAG VR Experience</h3>
+        <p>A fully immersive, 3D-scanned interactive space optimized for VR on the original Oculus Quest. Owned the graphics pipeline — environment, assets, animation, and photogrammetry.</p>
+        <div class="tools">MAYA · 3DF · PHOTOSHOP · UNITY 3D</div>
+      </div>
+    </article>
+    <article class="proj reveal tilt">
+      <div class="viz"><canvas data-mode="1"></canvas></div>
+      <div class="body">
+        <h3>VNurse</h3>
+        <p>A $4.2M DoD-funded 3D nurse-training simulation. Built environments, assets, avatars, and UI; ran the Vicon motion-capture pipeline and an engineering student production team; optimized for iOS.</p>
+        <div class="tools">MAYA · VICON BLADE/CARA · SHIVA 3D · XCODE</div>
+      </div>
+    </article>
+    <article class="proj reveal tilt">
+      <div class="viz"><canvas data-mode="2"></canvas></div>
+      <div class="body">
+        <h3>Çatalhöyük VR</h3>
+        <p>A virtual-reality reconstruction of a Neolithic town for PC and mobile VR with ARCore/ARKit support. Managed environment, asset, animation, and avatar production.</p>
+        <div class="tools">MAYA · UNITY 3D · ARCORE · ARKIT</div>
+      </div>
+    </article>
+    <article class="proj reveal tilt">
+      <div class="viz"><canvas data-mode="3"></canvas></div>
+      <div class="body">
+        <h3>Maritime Career Experience</h3>
+        <p>Hyper-real Unreal Engine VR environments for an Epic-funded maritime workforce grant, including a full 3D scan and reconstruction of the battleship USS Wisconsin at Nauticus Norfolk.</p>
+        <div class="tools">UNREAL ENGINE · PHOTOGRAMMETRY · SUBSTANCE</div>
+      </div>
+    </article>
+    <article class="proj reveal tilt">
+      <div class="viz"><canvas data-mode="4"></canvas></div>
+      <div class="body">
+        <h3>ZAP — Zika Awareness &amp; Prevention</h3>
+        <p>An interactive educational game on mosquito-borne disease prevention. Created environments, assets, animation, and avatars; managed 3D asset production and game packaging.</p>
+        <div class="tools">MAYA · MOTIONBUILDER · SUBSTANCE PAINTER · UNITY</div>
+      </div>
+    </article>
+    <article class="proj reveal tilt">
+      <div class="viz"><canvas data-mode="5"></canvas></div>
+      <div class="body">
+        <h3>Steam on Spectrum — Inclusive Game</h3>
+        <p>A Kinect-tracked physics game for a sensory-friendly community event. Created the environment, assets, animation, and particle VFX end to end.</p>
+        <div class="tools">MAYA · MUDBOX · SUBSTANCE PAINTER · UNITY</div>
+      </div>
+    </article>
+    <article class="proj reveal tilt">
+      <div class="viz"><canvas data-mode="7"></canvas></div>
+      <div class="body">
+        <h3>Kwizopia · iOcean · iAstro · KemQuest</h3>
+        <p>K-12 and collegiate educational games covering trivia, oceanography, astronomy, and chemistry. Owned concept, character and environment design, rigging, texturing, HUD/UI, and export pipelines.</p>
+        <div class="tools">3DS MAX · MAYA · MUDBOX · SHIVA 3D</div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section id="stack" class="wrap">
+  <div class="shead reveal"><h2>Software &amp; technical skills</h2><span class="id">05 — Toolset</span></div>
+  <div class="skills reveal">
+    <div>
+      <h4>3D / Animation</h4>
+      <ul>
+        <li>Autodesk Maya 2026 — incl. Python rigging tools</li>
+        <li>3ds Max 2025 · ZBrush 2025 · Mudbox</li>
+        <li>Substance Painter &amp; Designer</li>
+        <li>Marvelous Designer 2025 · MotionBuilder</li>
+        <li>Marmoset · Octane · MetaHuman · ZIVA</li>
+      </ul>
+    </div>
+    <div>
+      <h4>Real-time engines &amp; XR</h4>
+      <ul>
+        <li>Unity 6 LTS — URP</li>
+        <li>Unreal Engine 4.2 – 5.5</li>
+        <li>ShiVa 3D · Torque 3D</li>
+        <li>ARCore · ARKit · HoloLens</li>
+        <li>Meta Quest 3 · HTC Vive · Lenovo Mirage</li>
+      </ul>
+    </div>
+    <div>
+      <h4>Web &amp; scripting</h4>
+      <ul>
+        <li>Three.js · JavaScript</li>
+        <li>WordPress / Elementor — shortcode plugin dev</li>
+        <li>Python</li>
+        <li>Dreamweaver · Flash</li>
+      </ul>
+    </div>
+    <div>
+      <h4>Imaging, video &amp; mocap</h4>
+      <ul>
+        <li>Adobe CC 2025 — Photoshop, Illustrator, InDesign</li>
+        <li>After Effects · Premiere Pro</li>
+        <li>ffmpeg · AI-assisted visual tools</li>
+        <li>Vicon Motion Capture — T20/T40, CARA head mounts</li>
+        <li>Photogrammetry &amp; 3D scanning</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="record" class="wrap">
+  <div class="shead reveal"><h2>Education &amp; record</h2><span class="id">06 — Background</span></div>
+  <div class="cols">
+    <div class="blk reveal">
+      <h4>Education</h4>
+      <div class="row">
+        <h5>MFA in Animation</h5>
+        <p>Savannah College of Art and Design — Savannah, GA. Thesis: <em>"Alteration of a Temperament."</em> Advisor: Prof. Edward Kinney.</p>
+        <span class="yr">2009</span>
+      </div>
+      <div class="row">
+        <h5>BFA in Illustration</h5>
+        <p>University of North Carolina at Charlotte — minor in Art History.</p>
+        <span class="yr">2006</span>
+      </div>
+
+      <h4>Graduate productions</h4>
+      <div class="row">
+        <h5>"Sweet Lullaby" — Short 3D Animated Film</h5>
+        <p>MFA thesis film, completed the year after graduation. Sole creator across the full pipeline: concept, storyboard, modeling, texturing, rigging, skinning, animation, rendering, directing, sound design, VFX, and compositing.</p>
+        <span class="yr">2010 · SCAD</span>
+      </div>
+      <div class="row">
+        <h5>"Antique Collector" — Short 3D Animated Film</h5>
+        <p>Graduate collaborative project. Developed concept, storyboard, and animatic; led animation, modeling, and rigging and supervised other animators' blocking and posing.</p>
+        <span class="yr">2008 · SCAD</span>
+      </div>
+
+      <h4>Exhibitions</h4>
+      <div class="row"><h5>David 2.0 — Robotics collaboration</h5><p>The Barry Art Museum, Norfolk, VA.</p><span class="yr">2022</span></div>
+      <div class="row"><h5>The Narrative of Moses Grandy</h5><p>The Chrysler Museum, Norfolk, VA.</p><span class="yr">2016</span></div>
+      <div class="row"><h5>The Lou Gallery</h5><p>University of North Carolina at Charlotte.</p><span class="yr">2006</span></div>
+    </div>
+
+    <div class="blk reveal">
+      <h4>Publications</h4>
+      <div class="row">
+        <h5>Making Digital Sense[s]: Fundamentals</h5>
+        <p>Rechowicz, K.J., Diallo, S.Y., Garcia, H.M., Shull, J.B., Cvijetic, B. — SpringSim '18: Spring Simulation Multiconference, Baltimore, MD.</p>
+        <span class="yr">2018</span>
+      </div>
+      <div class="row">
+        <h5>Kwizopia: A 3D Quiz Game for K-12 Education</h5>
+        <p>Morsi, R., Mahmoud, W., Cvijetic, B. — 9th International Technology, Education and Development Conference (INTED), Madrid, Spain.</p>
+        <span class="yr">2015</span>
+      </div>
+      <div class="row">
+        <h5>VNurse: A 3D Simulation Tool for Nurse Training</h5>
+        <p>Morsi, R., Rizvi, M., Wang, J., Cvijetic, B., Eaton, C. — Poster, INACSL, San Antonio, TX.</p>
+        <span class="yr">2012</span>
+      </div>
+
+      <h4>Awards &amp; recognition</h4>
+      <div class="row"><h5>Smart Warehouse 5G Network</h5><p>Formal recognition from the VT-ARC research group, reaching Pentagon officials.</p><span class="yr">VMASC</span></div>
+      <div class="row"><h5>Art Area Award — Outstanding Achievement in Illustration</h5><p>University of North Carolina at Charlotte.</p><span class="yr">2006</span></div>
+      <div class="row"><h5>Judged Exhibition — 2nd Place</h5><p>University of North Carolina at Charlotte.</p><span class="yr">2005</span></div>
+      <div class="row"><h5>R.J. Reynolds High School Award — Individual Merit</h5><p>Winston-Salem, NC.</p><span class="yr">2003</span></div>
+
+      <h4>Service &amp; membership</h4>
+      <div class="row">
+        <h5>Master's thesis committee member — 8 committees</h5>
+        <p>NSU Electronics Engineering: Cyber City Dash, Kwizopia, Digital Lockdown, KemQuest, VNurse Automatic Drug-Dispensing Unit, BloodFeud, VNurse Case Studies, and additional committee service (2010–2015).</p>
+      </div>
+      <div class="row">
+        <h5>Workshops &amp; community presentations</h5>
+        <p>20+ STEM/STEAM workshops and presentations at NSU, Hampton University, and community summits — Kodu Game Engine, Scratch, 3DS Max, ShiVa 3D, GameMaker, and the National STEM Video Game Challenge (2010–2015).</p>
+      </div>
+      <div class="row">
+        <h5>Conferences &amp; expos</h5>
+        <p>MODSIM World Conference &amp; Expo (2010, 2011, 2014) · Technical and Career Education Conference, Virginia Beach (2011) · I/ITSEC, annually.</p>
+      </div>
+      <div class="row">
+        <h5>AIGA — Professional Association for Design</h5>
+        <p>Supporting member.</p>
+        <span class="yr">2015</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="contact" class="wrap contact">
+  <h2 class="reveal">Let's build<br>something <em>immersive.</em></h2>
+  <div class="clist reveal">
+    <a href="mailto:bratislavcvijetic@gmail.com"><span>Email</span><b>bratislavcvijetic@gmail.com</b></a>
+    <a href="mailto:bcvijeti@odu.edu"><span>University</span><b>bcvijeti@odu.edu</b></a>
+    <a href="https://youtube.com/@BaToArtista" target="_blank" rel="noopener"><span>Demo reels</span><b>youtube.com/@BaToArtista</b></a>
+    <a href="https://www.artstation.com/batonimator" target="_blank" rel="noopener"><span>ArtStation</span><b>artstation.com/batonimator</b></a>
+    <div><span>Location</span><b>Virginia Beach, VA</b></div>
+  </div>
+</section>
+</main>
+
+<footer class="wrap">
+  <span>© 2026 Bratislav Cvijetic</span>
+  <span>Research Scientist · Technical Artist</span>
+  <span>Virginia Beach, VA</span>
+</footer>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-labelledby="lbTitle">
+  <div class="lb-inner">
+    <div class="lb-stage"><canvas id="lbc"></canvas></div>
+    <div class="lb-bar">
+      <div><b id="lbTitle"></b></div>
+      <span id="lbTag"></span>
+      <a class="btn sec" id="lbLink" href="https://www.artstation.com/batonimator" target="_blank" rel="noopener noreferrer">Open on ArtStation ↗</a>
+      <button class="x" id="lbX" aria-label="Close">✕</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* on-screen observer for paint(); must exist before the first paint() call */
+const vis=new IntersectionObserver(es=>{
+  es.forEach(e=>{ const p=e.target.__paint; if(p) p.setVisible(e.isIntersecting); });
+},{rootMargin:'120px'});
+
+/* ── reveal ── */
+const io = new IntersectionObserver(es=>{
+  es.forEach(e=>{ if(e.isIntersecting){ const el=e.target; el.classList.add('in'); io.unobserve(el);
+    setTimeout(()=>{ el.classList.remove('reveal','in'); el.classList.add('shown'); el.style.transitionDelay=''; },1300); } });
+},{rootMargin:'0px 0px -8% 0px'});
+document.querySelectorAll('.reveal').forEach((el,i)=>{ el.style.transitionDelay=(i%3)*80+'ms'; io.observe(el); });
+
+/* ── scroll progress + nav highlight (rAF-throttled) ── */
+const pf=document.getElementById('pf');
+const links=[...document.querySelectorAll('.rail a')];
+const anchors=[...document.querySelectorAll('section, header')];
+const rail=document.querySelector('.rail'); let lastCur=null;
+let scrollQueued=false;
+function onScroll(){
+  scrollQueued=false;
+  const max=document.body.scrollHeight-innerHeight;
+  document.querySelector('nav').style.setProperty('--sp',Math.min(1,scrollY/Math.max(max,1)).toFixed(4));
+  let cur='';
+  anchors.forEach(s=>{ if(scrollY>=s.offsetTop-200) cur=s.id; });
+  if(cur!==lastCur){ lastCur=cur;
+    links.forEach(a=>{ const on=a.getAttribute('href')==='#'+cur; a.classList.toggle('on',on);
+      if(on&&rail.scrollWidth>rail.clientWidth) rail.scrollLeft=a.offsetLeft-rail.offsetLeft-rail.clientWidth/2+a.offsetWidth/2; });
+  }
+}
+addEventListener('scroll',()=>{ if(!scrollQueued){ scrollQueued=true; requestAnimationFrame(onScroll); } },{passive:true});
+onScroll();
+
+/* ── background: Three.js neon grid world (2D fallback below) ── */
+(function(){
+  if(REDUCED) return;
+  const c=document.getElementById('bgc');
+  const mouse={x:0,y:0,moved:false};
+  addEventListener('pointermove',e=>{mouse.x=(e.clientX/innerWidth-.5)*2;mouse.y=(e.clientY/innerHeight-.5)*2;mouse.moved=e.pointerType!=='touch';},{passive:true});
+
+  function fallback2D(){
+    const x=c.getContext('2d'); let w,h,pts=[],t=0;
+    function size(){const d=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;c.width=w*d;c.height=h*d;x.setTransform(d,0,0,d,0,0);
+      pts=Array.from({length:70},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.4+.3,s:Math.random()*.15+.03}));}
+    size();addEventListener('resize',size);
+    (function loop(){t+=.004;x.clearRect(0,0,w,h);
+      x.strokeStyle='rgba(92,233,255,.12)';x.lineWidth=1;
+      for(let i=0;i<12;i++){const yy=h*.55+Math.pow((i+t*3)%12/12,2)*h*.5;x.beginPath();x.moveTo(0,yy);x.lineTo(w,yy);x.stroke();}
+      for(let i=-8;i<=8;i++){x.beginPath();x.moveTo(w/2+i*30,h*.55);x.lineTo(w/2+i*w*.3,h);x.stroke();}
+      pts.forEach(p=>{p.y-=p.s;if(p.y<-4)p.y=h+4;x.fillStyle='rgba(92,233,255,.3)';x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill();});
+      requestAnimationFrame(loop);})();
+  }
+
+  function boot(){
+    if(typeof THREE==='undefined'){ fallback2D(); return; }
+    let renderer;
+    try{ renderer=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true,powerPreference:'high-performance'}); }
+    catch(e){ fallback2D(); return; }
+    renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
+    const scene=new THREE.Scene();
+    scene.background=new THREE.Color(0x02060b);
+    scene.fog=new THREE.FogExp2(0x02060b,0.011);
+    const cam=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,400);
+    cam.position.set(0,3.2,18);
+
+    const CYAN=0x5ce9ff, ORANGE=0xff9e2c;
+
+    /* reactive grid floor: swells and glows under the pointer, clicks send out a pulse */
+    const gridSize=240, div=60, cell=gridSize/div, MAXR=6;
+    const ripples=Array.from({length:MAXR},()=>new THREE.Vector4(0,0,99,0)); // x, z, age, strength
+    const floorU={uPtr:{value:new THREE.Vector3(0,-20,0)},uRip:{value:ripples},
+      uA:{value:new THREE.Color(CYAN)},uB:{value:new THREE.Color(ORANGE)},uFog:{value:.011}};
+    const floor=(function(){
+      const v=[],H=gridSize/2,st=cell/2;
+      for(let a=-H;a<=H;a+=cell) for(let b=-H;b<H;b+=st) v.push(a,0,b,a,0,b+st, b,0,a,b+st,0,a);
+      const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));
+      const m=new THREE.ShaderMaterial({uniforms:floorU,transparent:true,depthWrite:false,
+        vertexShader:`uniform vec3 uPtr; uniform vec4 uRip[${MAXR}]; varying float vG; varying float vO; varying float vD;
+          void main(){ vec4 w=modelMatrix*vec4(position,1.); vG=0.; vO=0.; float y=0.;
+            float d=distance(w.xz,uPtr.xy); float n=exp(-d*d/38.)*uPtr.z; y+=n*.9; vG+=n;
+            for(int i=0;i<${MAXR};i++){ vec4 r=uRip[i]; float q=distance(w.xz,r.xy)-r.z*26.;
+              float k=exp(-q*q/9.)*r.w*exp(-r.z*1.5); y+=k*1.7; vG+=k; vO+=k; }
+            w.y+=y; vec4 mv=viewMatrix*w; vD=-mv.z; gl_Position=projectionMatrix*mv; }`,
+        fragmentShader:`uniform vec3 uA; uniform vec3 uB; uniform float uFog; varying float vG; varying float vO; varying float vD;
+          void main(){ float f=exp(-uFog*uFog*vD*vD); vec3 c=mix(uA,uB,clamp(vO*1.4,0.,1.));
+            gl_FragColor=vec4(c,(.38+clamp(vG,0.,1.)*.5)*f); }`});
+      const l=new THREE.LineSegments(g,m); l.frustumCulled=false; return l;
+    })();
+    scene.add(floor);
+    let ripN=0;
+    const addRipple=(x,z,w)=>{ ripples[ripN].set(x,z,0,w); ripN=(ripN+1)%MAXR; };
+    const ray=new THREE.Raycaster(), ground=new THREE.Plane(new THREE.Vector3(0,1,0),0), hit=new THREE.Vector3(), ndc=new THREE.Vector2();
+    /* where the pointer meets the floor; above the horizon it falls back to a spot straight ahead */
+    const floorAt=(mx,my)=>{ ndc.set(mx,-my); ray.setFromCamera(ndc,cam);
+      if(ray.ray.intersectPlane(ground,hit)&&hit.distanceTo(cam.position)<90) return true;
+      hit.set(cam.position.x+mx*24,0,-26); return false; };
+    addEventListener('click',e=>{ if(!e.clientX&&!e.clientY) return;
+      floorAt((e.clientX/innerWidth-.5)*2,(e.clientY/innerHeight-.5)*2); addRipple(hit.x,hit.z,1); },{passive:true});
+
+    /* fly-through: one light gate per section, crossed as that section arrives */
+    const GAP=60, RANGE=170, stops=[...document.querySelectorAll('main section')];
+    let tops=[]; const measure=()=>{ tops=[0,...stops.map(e=>e.getBoundingClientRect().top+scrollY)]; };
+    const progress=()=>{ const y=scrollY+innerHeight*.55; if(scrollY<=0) return 0;
+      let k=tops.length-1; while(k>0&&tops[k]>y) k--;
+      const a=k?tops[k]:innerHeight*.55, z=k<tops.length-1?tops[k+1]:document.body.scrollHeight;
+      return k+Math.min(1,Math.max(0,(y-a)/Math.max(1,z-a))); };
+    const gates=stops.map((el,i)=>{
+      const g=new THREE.Group(), W=11,H=13,C=3.2, col=i%2?ORANGE:CYAN;
+      const frame=(o,op)=>{ const w=W+o,h=H+o,c=C; const pts=[[-w,0],[-w,h-c],[-w+c,h],[w-c,h],[w,h-c],[w,0]].map(q=>new THREE.Vector3(q[0],q[1],0));
+        const path=new THREE.CurvePath(); for(let n=1;n<pts.length;n++) path.add(new THREE.LineCurve3(pts[n-1],pts[n]));
+        const m=new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:op});
+        path.curves.forEach(cv=>g.add(new THREE.Mesh(new THREE.TubeGeometry(cv,1,o?.04:.12,6),m))); };
+      frame(0,.95); frame(1.1,.45);
+      const cv=document.createElement('canvas'); cv.width=1024; cv.height=128; const x=cv.getContext('2d');
+      const tex=new THREE.CanvasTexture(cv);
+      const label=['Portfolio','Reels','Experience','Projects','Stack','Record','Contact'][i]||'';
+      const drawL=()=>{ x.clearRect(0,0,1024,128); x.font='600 64px Orbitron, sans-serif'; x.textAlign='center'; x.textBaseline='middle';
+        x.fillStyle=col===CYAN?'#5CE9FF':'#FF9E2C'; x.fillText('0'+(i+1)+'  '+label.toUpperCase(),512,64); tex.needsUpdate=true; };
+      drawL(); if(document.fonts&&document.fonts.load) document.fonts.load('600 64px Orbitron').then(drawL).catch(()=>{});
+      const lb=new THREE.Mesh(new THREE.PlaneGeometry(16,2),new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}));
+      lb.position.set(0,H-1.9,0); g.add(lb); scene.add(g); return g;
+    });
+
+    /* mirrored "ceiling" grid, fainter, for the tunnel feel */
+    const ceil=new THREE.GridHelper(gridSize,div/2,CYAN,CYAN);
+    ceil.material.transparent=true; ceil.material.opacity=.07; ceil.material.depthWrite=false;
+    ceil.position.y=26; scene.add(ceil);
+
+    /* horizon glow line */
+    const hzMat=new THREE.LineBasicMaterial({color:CYAN,transparent:true,opacity:.9,fog:false});
+    const hzGeo=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-400,0.02,-110),new THREE.Vector3(400,0.02,-110)]);
+    scene.add(new THREE.Line(hzGeo,hzMat));
+
+    /* wireframe geometry drifting overhead */
+    const wire=(geo,color,x,y,z,s)=>{const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color,wireframe:true,transparent:true,opacity:.55}));
+      m.position.set(x,y,z);m.scale.setScalar(s);scene.add(m);return m;};
+    const shapes=[
+      wire(new THREE.IcosahedronGeometry(1,1),CYAN,25,10,-34,4.2),
+      wire(new THREE.TorusGeometry(1,.3,10,40),ORANGE,-33,9,-46,3.4),
+      wire(new THREE.OctahedronGeometry(1,0),CYAN,-9,13,-70,3),
+      wire(new THREE.TorusKnotGeometry(1,.28,80,10),CYAN,20,15,-85,2.6),
+      wire(new THREE.BoxGeometry(1,1,1),ORANGE,6,20,-120,5)
+    ];
+
+    /* horizon glow — additive sprite */
+    (function(){
+      const cv=document.createElement('canvas');cv.width=cv.height=256;const g=cv.getContext('2d');
+      const rg=g.createRadialGradient(128,128,0,128,128,128);
+      rg.addColorStop(0,'rgba(255,255,255,.9)');rg.addColorStop(.25,'rgba(255,255,255,.35)');rg.addColorStop(1,'rgba(255,255,255,0)');
+      g.fillStyle=rg;g.fillRect(0,0,256,256);
+      const sp=new THREE.Sprite(new THREE.SpriteMaterial({fog:false,map:new THREE.CanvasTexture(cv),blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,opacity:.3,color:CYAN}));
+      sp.position.set(0,4,-108);sp.scale.set(180,60,1);scene.add(sp);
+      const sun=new THREE.Sprite(new THREE.SpriteMaterial({fog:false,map:new THREE.CanvasTexture(cv),blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,opacity:.28,color:ORANGE}));
+      sun.position.set(38,10,-108);sun.scale.set(60,60,1);scene.add(sun);
+    })();
+
+    /* twin-hull research vessel — wireframe, cruises across the horizon */
+    const boat=new THREE.Group();
+    (function(){
+      const wm=new THREE.MeshBasicMaterial({color:CYAN,wireframe:true,transparent:true,opacity:.75});
+      const om=new THREE.MeshBasicMaterial({color:ORANGE,wireframe:true,transparent:true,opacity:.85});
+      [-1.6,1.6].forEach(x=>{const hull=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,7,8,3),wm);
+        hull.rotation.x=Math.PI/2;hull.position.set(x,.4,0);boat.add(hull);});
+      const deck=new THREE.Mesh(new THREE.BoxGeometry(4.2,.18,3.2,4,1,3),wm);deck.position.y=1.6;boat.add(deck);
+      [-1.2,1.2].forEach(z=>{[-1.6,1.6].forEach(x=>{const leg=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,1.3,4),wm);leg.position.set(x,1,z);boat.add(leg);});});
+      const pod=new THREE.Mesh(new THREE.BoxGeometry(1.4,.8,1.2,2,2,2),om);pod.position.set(0,2.1,.2);boat.add(pod);
+      const mast=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,2.6,4),wm);mast.position.set(0,3.1,-.6);boat.add(mast);
+      const ant=new THREE.Mesh(new THREE.SphereGeometry(.28,8,6),om);ant.position.set(0,4.5,-.6);boat.add(ant);
+    })();
+    boat.scale.setScalar(1.6);boat.position.set(-70,0,-48);scene.add(boat);
+
+    /* wireframe globe with orbit rings */
+    const globe=new THREE.Group();
+    globe.add(new THREE.Mesh(new THREE.SphereGeometry(1,18,12),new THREE.MeshBasicMaterial({color:CYAN,wireframe:true,transparent:true,opacity:.5})));
+    [[0,0],[Math.PI/3,.4],[-Math.PI/3,-.4]].forEach(([rx,rz])=>{const ring=new THREE.Mesh(new THREE.TorusGeometry(1.45,.012,6,80),new THREE.MeshBasicMaterial({color:ORANGE,transparent:true,opacity:.8}));ring.rotation.set(rx,0,rz);globe.add(ring);});
+    const sat=new THREE.Mesh(new THREE.OctahedronGeometry(.08),new THREE.MeshBasicMaterial({color:ORANGE}));globe.add(sat);
+    globe.position.set(-34,24,-66);globe.scale.setScalar(5.5);scene.add(globe);
+    const flyers=[...shapes,globe]; flyers.forEach(m=>{m.userData.z=m.position.z;});
+
+    /* light trails: glowing segments racing along the floor */
+    const TRAILS=28; const trailGeo=new THREE.BufferGeometry();
+    const tp=new Float32Array(TRAILS*2*3); const tc=new Float32Array(TRAILS*2*3);
+    const trails=[];
+    for(let i=0;i<TRAILS;i++){
+      const lane=(Math.floor(Math.random()*div)-div/2)*cell;
+      const isO=Math.random()<.25;
+      trails.push({x:lane,z:-Math.random()*200,len:6+Math.random()*16,sp:.25+Math.random()*.55,o:isO});
+      const col=new THREE.Color(isO?ORANGE:CYAN);
+      for(let k=0;k<2;k++){tc[(i*2+k)*3]=col.r;tc[(i*2+k)*3+1]=col.g;tc[(i*2+k)*3+2]=col.b;}
+    }
+    trailGeo.setAttribute('position',new THREE.BufferAttribute(tp,3));
+    trailGeo.setAttribute('color',new THREE.BufferAttribute(tc,3));
+    const trailLines=new THREE.LineSegments(trailGeo,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,opacity:.9}));
+    scene.add(trailLines);
+
+    /* particle dust */
+    const N=500; const pp=new Float32Array(N*3);
+    for(let i=0;i<N;i++){pp[i*3]=(Math.random()-.5)*160;pp[i*3+1]=Math.random()*40;pp[i*3+2]=-Math.random()*220;}
+    const dust=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(pp,3)),
+      new THREE.PointsMaterial({color:CYAN,size:.18,transparent:true,opacity:.6,sizeAttenuation:true}));
+    scene.add(dust);
+
+    /* bloom: real light bleed, desktop only; falls back to a plain render */
+    let composer=null;
+    if(THREE.EffectComposer&&THREE.UnrealBloomPass&&innerWidth>820&&matchMedia('(hover:hover)').matches){
+      try{
+        const opt={minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,format:THREE.RGBAFormat};
+        const RT=renderer.capabilities.isWebGL2&&THREE.WebGLMultisampleRenderTarget?THREE.WebGLMultisampleRenderTarget:THREE.WebGLRenderTarget;
+        composer=new THREE.EffectComposer(renderer,new RT(innerWidth,innerHeight,opt));
+        composer.addPass(new THREE.RenderPass(scene,cam));
+        composer.addPass(new THREE.UnrealBloomPass(new THREE.Vector2(innerWidth/2,innerHeight/2),.85,.6,.12));
+      }catch(e){ composer=null; }
+    }
+    let pr=Math.min(devicePixelRatio||1,1.5);
+    function resize(){
+      renderer.setPixelRatio(pr); renderer.setSize(innerWidth,innerHeight,false);
+      if(composer){ composer.setPixelRatio(pr); composer.setSize(innerWidth,innerHeight); }
+      cam.aspect=innerWidth/innerHeight; cam.updateProjectionMatrix(); measure();
+      const gs=innerWidth<820?.62:1; gates.forEach(g=>g.scale.setScalar(gs));
+    }
+    resize(); addEventListener('resize',resize);
+    if(window.ResizeObserver) new ResizeObserver(measure).observe(document.body); // gallery filters and toggles change section positions
+
+    let t=0,raf=0,running=true,last=0,fly=progress(),speed=0,roll=0,slow=0,seen=0,lx=0,lz=0;
+    const wrap=z=>{ const top=30; return top-(((top-z)%RANGE)+RANGE)%RANGE; };
+    function loop(now){
+      if(!running) return;
+      raf=requestAnimationFrame(loop);
+      now=now||performance.now(); const ms=last?now-last:16; last=now;
+      const dt=Math.min(ms,50)/1000, f=dt*60;           // same speed on 60 and 144 Hz screens
+      /* slow machine: drop bloom first, then resolution */
+      if(ms<1000){ slow+=ms; if(++seen===90){ if(slow/seen>30){ if(composer) composer=null; else if(pr>.75) pr=.75; resize(); } slow=seen=0; } }
+      t+=dt;
+      const prev=fly; fly+=(progress()-fly)*(1-Math.pow(.92,f));
+      const step=(fly-prev)*GAP; speed+=((step/Math.max(f,.01))-speed)*.12*f;
+      const drift=dt*6+step;                             // idle drift plus scroll travel
+      floor.position.z=(((floor.position.z+drift)%cell)+cell)%cell;
+      ceil.position.z=(((ceil.position.z+drift*.5)%(cell*2))+cell*2)%(cell*2);
+      gates.forEach((g,i)=>{ g.position.z=cam.position.z-(i+1-fly)*GAP; g.visible=g.position.z<cam.position.z-1&&g.position.z>-190; });
+      flyers.forEach((m,i)=>{ m.position.z=wrap(m.userData.z+fly*GAP);
+        if(m!==globe){ m.rotation.x+=(.002+i*.0007)*f; m.rotation.y+=(.003-i*.0004)*f; } });
+      const boost=1+Math.min(5,Math.abs(speed)*2.5);
+      const pos=trailGeo.attributes.position.array;
+      trails.forEach((tr,i)=>{
+        tr.z+=tr.sp*f+step; if(tr.z>30+tr.len*boost){tr.z=-220-Math.random()*40;tr.x=(Math.floor(Math.random()*div)-div/2)*cell;}
+        else if(tr.z<-262) tr.z=20;
+        pos[i*6]=tr.x;pos[i*6+1]=.05;pos[i*6+2]=tr.z-tr.len*boost;
+        pos[i*6+3]=tr.x;pos[i*6+4]=.05;pos[i*6+5]=tr.z;
+      });
+      trailGeo.attributes.position.needsUpdate=true;
+      dust.position.z=(((t*1.2+fly*GAP)%40)+40)%40;
+      boat.position.x+=.055*f; if(boat.position.x>75) boat.position.x=-80;
+      boat.position.y=Math.sin(t*1.3)*.25; boat.rotation.z=Math.sin(t*1.1)*.04; boat.rotation.x=Math.sin(t*.9)*.03;
+      globe.rotation.y+=.004*f; globe.rotation.x=Math.sin(t*.2)*.15;
+      sat.position.set(Math.cos(t*1.4)*1.45,Math.sin(t*1.4)*.5,Math.sin(t*1.4)*1.45);
+      /* floor reacts to pointer */
+      const on=floorAt(mouse.x,mouse.y), P=floorU.uPtr.value, e=1-Math.pow(.86,f);
+      P.x+=(hit.x-P.x)*e; P.y+=(hit.z-P.y)*e; P.z+=((on&&mouse.moved?1:0)-P.z)*e;
+      if(on&&mouse.moved&&Math.hypot(hit.x-lx,hit.z-lz)>9){ lx=hit.x; lz=hit.z; addRipple(lx,lz,.28); }
+      ripples.forEach(r=>{ r.z+=dt; r.y+=drift; });
+      /* camera: pointer parallax, weave between gates, bank and stretch with scroll speed */
+      cam.position.x+=((mouse.x*2.5+Math.sin(fly*Math.PI)*2)-cam.position.x)*(1-Math.pow(.96,f));
+      cam.position.y+=((3.2+Math.abs(Math.sin(fly*Math.PI*.5))*1.6-mouse.y*.8)-cam.position.y)*(1-Math.pow(.96,f));
+      cam.lookAt(Math.sin(fly*Math.PI+.6)*2,1.8,-60);
+      roll+=(Math.max(-.07,Math.min(.07,-speed*.05-mouse.x*.012))-roll)*.08*f; cam.rotateZ(roll);
+      const fov=60+Math.min(16,Math.abs(speed)*9); if(Math.abs(fov-cam.fov)>.02){ cam.fov+=(fov-cam.fov)*.1*f; cam.updateProjectionMatrix(); }
+      c.style.opacity=Math.max(.5,1-scrollY/innerHeight*.5).toFixed(3); // full strength in the hero, dimmed behind reading text
+      if(composer) composer.render(); else renderer.render(scene,cam);
+    }
+    loop();
+    document.addEventListener('visibilitychange',()=>{ if(document.hidden){running=false;cancelAnimationFrame(raf);} else if(!running){running=true;last=0;loop();} });
+  }
+  // deferred scripts have all run by DOMContentLoaded
+  if(document.readyState==='loading') addEventListener('DOMContentLoaded',boot); else boot();
+})();
+
+/* ── pointer-driven 3D tilt for .tilt cards ── */
+(function(){
+  if(REDUCED||matchMedia('(hover:none)').matches) return;
+  const MAX=9;
+  document.addEventListener('pointermove',e=>{
+    const el=e.target.closest&&e.target.closest('.tilt'); if(!el) return;
+    const r=el.getBoundingClientRect();
+    const px=(e.clientX-r.left)/r.width, py=(e.clientY-r.top)/r.height;
+    el.classList.add('tilting');
+    el.style.setProperty('--ry',((px-.5)*MAX*2).toFixed(2)+'deg');
+    el.style.setProperty('--rx',((.5-py)*MAX*2).toFixed(2)+'deg');
+    el.style.setProperty('--mx',(px*100).toFixed(1)+'%');
+    el.style.setProperty('--my',(py*100).toFixed(1)+'%');
+  },{passive:true});
+  document.addEventListener('pointerout',e=>{
+    const el=e.target.closest&&e.target.closest('.tilt'); if(!el) return;
+    if(el.contains(e.relatedTarget)) return;
+    el.classList.remove('tilting');
+    el.style.setProperty('--rx','0deg'); el.style.setProperty('--ry','0deg');
+  },{passive:true});
+})();
+
+/* ── HUD readout: UTC clock + rotating status ── */
+(function(){
+  const ck=document.getElementById('hudClock'), st=document.getElementById('hudStat');
+  const msgs=['Est. 2006','Sys · 20+ yrs','OUPV6 licensed','WAM-V · ASV ops','Unity · Unreal · Three.js'];
+  let i=0;
+  function tick(){const d=new Date();ck.textContent=d.toISOString().substr(11,8)+' UTC';}
+  tick(); setInterval(tick,1000);
+  if(!REDUCED) setInterval(()=>{i=(i+1)%msgs.length;st.style.opacity=0;setTimeout(()=>{st.textContent=msgs[i];st.style.opacity=1;},220);},3200);
+  st.style.transition='opacity .22s';
+})();
+
+/* ── cursor ring (desktop pointer only) ── */
+(function(){
+  if(REDUCED||matchMedia('(hover:none)').matches) return;
+  const c=document.getElementById('cur'); let tx=0,ty=0,x=0,y=0,shown=false;
+  addEventListener('pointermove',e=>{tx=e.clientX;ty=e.clientY;if(!shown){shown=true;x=tx;y=ty;c.style.opacity=1;}
+    c.classList.toggle('hot',!!(e.target.closest&&e.target.closest('a,button,.tilt,[role=button]')));},{passive:true});
+  addEventListener('pointerleave',()=>{c.style.opacity=0;shown=false;});
+  (function f(){x+=(tx-x)*.22;y+=(ty-y)*.22;c.style.transform=`translate(${x}px,${y}px)`;requestAnimationFrame(f);})();
+})();
+
+/* ── ArtStation gallery ── */
+const ART=[
+  {t:'Leopard — Mixed Media',k:'trad',c:'Mixed Media',m:12,url:'https://www.artstation.com/artwork/L2Gq0P',img:'assets/pasted-image-2026-09-03T22-28-21.png'},
+  {t:'Elephant — Mixed Media',k:'trad',c:'Mixed Media',m:12,url:'https://www.artstation.com/batonimator',img:'assets/pasted-image-2026-09-03T22-29-26.png'},
+  {t:'Elephant &amp; Companion — Mixed Media',k:'trad',c:'Mixed Media',m:12,url:'https://www.artstation.com/batonimator',img:'assets/pasted-image-2026-09-03T22-30-05.png'},
+  {t:'The Ark — Mixed Media',k:'trad',c:'Mixed Media',m:12,url:'https://www.artstation.com/batonimator',img:'assets/pasted-image-2026-09-03T22-30-22.png'},
+  {t:'The Narrative of Moses Grandy — Mixed Media',k:'trad',c:'Mixed Media · Chrysler Museum 2016',m:12,url:'https://www.artstation.com/batonimator',img:'assets/pasted-image-2026-09-03T22-34-11.png'},
+  {t:'ZAP-2011 — Concept &amp; 3D Prop',k:'3d',c:'Maya · Substance · Unity · VMASC 2017',m:4,url:'https://www.artstation.com/batonimator',img:'assets/pasted-image-2026-09-03T22-34-32.png'},
+  {t:'VMASC Café Mural',k:'trad',c:'Mixed Media · Illustration · VMASC',m:12,url:'https://www.artstation.com/batonimator',img:'assets/pasted-image-2026-09-03T22-35-00.png'},
+  {t:'SPH3-ro — Concept &amp; Final Render',k:'char',c:'Concept Art · 3D Render · VMASC',m:9,url:'https://www.artstation.com/batonimator',
+   split:['assets/pasted-image-2026-09-03T22-36-53.png','assets/pasted-image-2026-09-03T22-37-01.png']},
+  {t:'K is for… — Watercolor',k:'trad',c:'Watercolor · Illustration',m:12,url:'https://www.artstation.com/batonimator',img:'assets/pasted-image-2026-09-03T22-40-23.png'},
+  {t:'Jack and the Beanstalk',k:'trad',s:'tale',c:'Indian Ink · Digital Media',m:12,url:'https://www.artstation.com/batonimator',img:'assets/pasted-image-2026-09-03T22-41-17.png'},
+  {t:'STOP',k:'trad',c:'Pencil · Digital Media',m:12,url:'https://www.artstation.com/batonimator',img:'assets/pasted-image-2026-09-03T22-42-52.png'},
+  {t:'Stop Stealing My Water',k:'trad',c:'Pencil · Digital Media',m:12,url:'https://www.artstation.com/batonimator',img:'assets/pasted-image-2026-09-03T22-43-58.png'},
+  {t:'Antarctica — Watercolor',k:'trad',c:'Watercolor · Illustration',m:12,url:'https://www.artstation.com/batonimator',img:'assets/pasted-image-2026-09-03T22-44-28.png'},
+  {t:'The Fisherman',k:'trad',c:'Indian Ink · Acrylic',m:12,url:'https://www.artstation.com/batonimator',img:'assets/pasted-image-2026-09-03T22-47-16.png'},
+  {t:'Hansel and Gretel',k:'trad',s:'tale',c:'Oil on Canvas',m:12,url:'https://www.artstation.com/batonimator',img:'assets/pasted-image-2026-09-03T22-51-13.png'},
+  {t:'Pinocchio',k:'trad',s:'tale',c:'Chalk · Linseed Oil',m:12,url:'https://www.artstation.com/batonimator',img:'assets/pasted-image-2026-09-03T22-51-50.png'},
+  {t:'Three Little Pigs',k:'trad',s:'tale',c:'Mixed Media',m:12,url:'https://www.artstation.com/batonimator',img:'assets/pasted-image-2026-09-03T23-01-03.png'},
+  {t:'Fish God',k:'trad',c:'Indian Ink',m:12,url:'https://www.artstation.com/batonimator',img:'assets/pasted-image-2026-09-03T23-01-29.png'},
+  {t:'Alice in the Kitchen / Aubrey Beardsley Poster',k:'trad',c:'Indian Ink',m:12,url:'https://www.artstation.com/batonimator',img:'assets/pasted-image-2026-09-03T23-04-01.png'},
+  {t:'Beauty and the Beast',k:'trad',s:'tale',c:'Indian Ink',m:12,url:'https://www.artstation.com/batonimator',img:'assets/pasted-image-2026-09-03T23-04-29.png'},
+  {t:'Legionnaire',k:'trad',c:'Acrylic Paint',m:12,url:'https://www.artstation.com/batonimator',img:'assets/pasted-image-2026-09-03T23-04-59.png'},
+  {t:'Blood Feud 3D',k:'3d',c:'Unity Game Engine',m:8,rel:['ship','thesis'],url:'https://www.artstation.com/batonimator',img:'assets/pasted-image-2026-09-03T23-02-03.png'},
+  {t:'Blood Feud 3D — Alien Canyon Environment',k:'3d',c:'Unity Game Engine · iTunes Store',m:3,rel:['ship','thesis'],url:'https://www.artstation.com/batonimator'},
+  {t:'Sketchbook — Horror Figure / Amore',k:'sketch',c:'Pencil · 2007',m:12,url:'https://www.artstation.com/batonimator',img:'assets/pasted-image-2026-09-03T22-55-42.png'},
+  {t:'Sketchbook — Anatomy Studies / Mr. C',k:'sketch',c:'Pencil · c. 2006',m:12,url:'https://www.artstation.com/batonimator',img:'assets/pasted-image-2026-09-03T22-55-50.png'},
+  {t:'Sketchbook — Character Design / Creatures',k:'sketch',c:'Pencil · c. 2007',m:12,url:'https://www.artstation.com/batonimator',img:'assets/pasted-image-2026-09-03T22-55-58.png'},
+  {t:'Sketchbook — Gesture Studies I',k:'sketch',c:'Indian Ink · c. 2005',m:12,url:'https://www.artstation.com/batonimator',img:'assets/pasted-image-2026-09-03T22-56-07.png'},
+  {t:'Sketchbook — Old School',k:'sketch',c:'Pencil · c. 2004',m:12,url:'https://www.artstation.com/batonimator',img:'assets/pasted-image-2026-09-03T22-56-14.png'},
+  {t:'Sketchbook — Robot / Mech Character Design',k:'sketch',c:'Pencil · c. 2008',m:12,url:'https://www.artstation.com/batonimator',img:'assets/pasted-image-2026-09-03T22-56-22.png'},
+  {t:'Sketchbook — Multi-Figure Studies',k:'sketch',c:'Pencil · c. 2006',m:12,url:'https://www.artstation.com/batonimator',img:'assets/pasted-image-2026-09-03T22-56-29.png'},
+  {t:'Sketchbook — Gesture Studies II',k:'sketch',c:'Pencil · c. 2005',m:12,url:'https://www.artstation.com/batonimator',img:'assets/pasted-image-2026-09-03T22-56-37.png'},
+  {t:'Sketchbook — Gesture Studies III',k:'sketch',c:'Pencil · c. 2005',m:12,url:'https://www.artstation.com/batonimator',img:'assets/pasted-image-2026-09-03T22-56-43.png'},
+  {t:'Sketchbook — Figure &amp; Creature Composition',k:'sketch',c:'Pencil · c. 2007',m:12,url:'https://www.artstation.com/batonimator',img:'assets/pasted-image-2026-09-03T22-56-50.png'},
+  {t:'USS Wisconsin — Photogrammetry Reconstruction',k:'3d',c:'Unreal · Photogrammetry',m:8,url:'https://www.artstation.com/batonimator'},
+  {t:'Çatalhöyük — Neolithic Town VR',k:'xr',c:'Maya · Unity · ARCore',m:2},
+  {t:'David 2.0 — Robotics Concept',k:'char',c:'ZBrush · Maya · Substance',m:9},
+  {t:'NATO DTAG — Scanned Interior',k:'xr',c:'3DF · Maya · Unity',m:0},
+  {t:'VNurse — Clinical Environment',k:'3d',c:'Maya · ShiVa 3D · iTunes Store',m:10,rel:['ship','thesis']},
+  {t:'Vika Mammoth — Mechanical Rebuild',k:'char',c:'Maya · ZBrush · VR',m:11},
+  {t:'Sweet Lullaby — Thesis Film Still',k:'trad',c:'Maya · mental ray',m:12},
+  {t:'Smart Warehouse 5G Network',k:'3d',c:'Unity · Storyboard',m:6},
+  {t:'Big Blue — Retopology &amp; Rig',k:'char',c:'Maya · MotionBuilder',m:1},
+  {t:'ZAP — Mosquito Vector Study',k:'2d',c:'Substance · Unity',m:4},
+  {t:'WAM-V — Autonomous Surface Vehicle',k:'3d',c:'Maya · Field Capture',m:3},
+  {t:'Coastal Coders — Game Key Art',k:'2d',c:'Photoshop · Illustrator',m:7,rel:['ship']},
+  {t:'Maritime Career Experience — VR Yard',k:'xr',c:'Unreal Engine 5',m:13},
+  {t:'Kwizopia — Character Set',k:'char',c:'3DS Max · Mudbox · iTunes Store',m:14,rel:['ship','thesis']},
+  {t:'iOcean — Oceanography Game',k:'3d',c:'3DS Max · ShiVa 3D · iTunes Store',m:3,rel:['ship']},
+  {t:'iAstro — Astronomy Game',k:'3d',c:'3DS Max · ShiVa 3D · iTunes Store',m:0,rel:['ship']},
+  {t:'KemQuest — Chemistry Game',k:'3d',c:'3DS Max · ShiVa 3D',m:2,rel:['thesis']},
+  {t:'Steam on Spectrum — Kinect Play Space',k:'xr',c:'Maya · Unity · Kinect',m:5},
+  {t:'Train Station Food Court — Quest 3 VR',k:'xr',c:'Unity 6 · Meta Quest 3',m:13}
+];
+/* Display order: 3D / character / XR pieces that have a real image come first,
+   then other pieces with images, then animated placeholders.
+   Give a tile an img and it moves up on its own. */
+const LEAD=['SPH3-ro','Blood Feud 3D','ZAP-2011','USS Wisconsin','David 2.0','Çatalhöyük','Big Blue'];
+const rank=a=>{
+  if(!(a.img||a.split)) return 300;
+  const i=LEAD.findIndex(n=>a.t.startsWith(n));
+  return i>=0?i:['3d','char','xr'].includes(a.k)?100:200;
+};
+ART.sort((a,b)=>rank(a)-rank(b));
+const galEl=document.getElementById('gal');
+let artCanvases=[];
+const TAGLABEL={'3d':'3D','char':'Character','xr':'XR','trad':'Traditional','tale':'Fairy Tale','sketch':'Sketchbook','2d':'2D'};
+const RELLABEL={ship:'Shipped',thesis:'Thesis'};
+const relHTML=a=>a.rel&&a.rel.length
+  ? '<div class="rel">'+a.rel.map(r=>`<b class="${r}">${RELLABEL[r]}</b>`).join('')+'</div>'
+  : '';
+const matches=(a,f)=>f==='all'||a.k===f||a.s===f;
+const IMG='loading="lazy" decoding="async"';
+function buildGal(filter){
+  // stop old painters before we drop their canvases
+  artCanvases.forEach(p=>p.stop()); artCanvases=[];
+  galEl.innerHTML='';
+  const list=ART.filter(a=>matches(a,filter));
+  list.forEach((a,i)=>{
+    const el=document.createElement('div');
+    el.className='art tilt'; el.tabIndex=0; el.style.animationDelay=(i%12)*45+'ms'; el.setAttribute('role','button');
+    el.setAttribute('aria-label',a.t.replace(/&amp;/g,'&'));
+    const pill=(filter==='tale'&&a.s==='tale')?TAGLABEL.tale:(TAGLABEL[a.k]||'2D');
+    if(a.split){
+      el.innerHTML=`<div class="splitwrap">
+          <div class="half"><img src="${a.split[0]}" alt="" ${IMG}></div>
+          <div class="half alt"><img src="${a.split[1]}" alt="" ${IMG}></div>
+        </div>
+        <div class="tagpill">${pill}</div>${relHTML(a)}
+        <div class="meta"><b>${a.t}</b><span>${a.c}</span></div>`;
+    } else if(a.img){
+      el.innerHTML=`<img src="${a.img}" alt="" ${IMG}>
+        <div class="tagpill">${pill}</div>${relHTML(a)}
+        <div class="meta"><b>${a.t}</b><span>${a.c}</span></div>`;
+    } else {
+      el.innerHTML=`<canvas></canvas><div class="tagpill">${pill}</div>${relHTML(a)}
+        <div class="meta"><b>${a.t}</b><span>${a.c}</span></div>`;
+      artCanvases.push(paint(el.querySelector('canvas'),a.m));
+    }
+    el.querySelectorAll('img').forEach(im=>im.addEventListener('error',()=>{
+      if(!el.isConnected||el.querySelector('canvas')) return;
+      const cv=document.createElement('canvas'); (el.querySelector('.splitwrap')||im).replaceWith(cv);
+      artCanvases.push(paint(cv,a.m));
+    }));
+    const go=()=>{ if(a.url){ window.open(a.url,'_blank','noopener'); } else { openLB(a); } };
+    el.addEventListener('click',go);
+    el.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go(); } });
+    galEl.appendChild(el);
+  });
+  document.getElementById('artCount').textContent=list.length+' artworks';
+}
+/* ── filter count badges ── */
+document.querySelectorAll('#filters button').forEach(b=>{
+  const f=b.dataset.f;
+  const n=f==='all'?ART.length:ART.filter(a=>matches(a,f)).length;
+  b.innerHTML=b.textContent.trim()+' <i>'+n+'</i>';
+});
+document.getElementById('filters').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  document.querySelectorAll('#filters button').forEach(x=>{ x.classList.remove('on'); x.setAttribute('aria-pressed','false'); });
+  b.classList.add('on'); b.setAttribute('aria-pressed','true'); buildGal(b.dataset.f);
+});
+
+/* ── lightbox ── */
+const lb=document.getElementById('lb');
+let lbAnim=null, lbReturnFocus=null;
+function openLB(a){
+  lbReturnFocus=document.activeElement;
+  document.getElementById('lbTitle').innerHTML=a.t;
+  document.getElementById('lbTag').textContent=a.c;
+  document.getElementById('lbLink').href=a.url||'https://www.artstation.com/batonimator';
+  lb.classList.add('open');
+  if(lbAnim) lbAnim.stop();
+  lbAnim=paint(document.getElementById('lbc'),a.m);
+  document.getElementById('lbX').focus();
+}
+function closeLB(){
+  lb.classList.remove('open');
+  if(lbAnim){lbAnim.stop();lbAnim=null;}
+  if(lbReturnFocus&&lbReturnFocus.focus) lbReturnFocus.focus();
+}
+document.getElementById('lbX').addEventListener('click',closeLB);
+lb.addEventListener('click',e=>{ if(e.target===lb) closeLB(); });
+addEventListener('keydown',e=>{ if(e.key==='Escape'&&lb.classList.contains('open')) closeLB(); });
+
+/* ── YouTube playlists ── */
+const TRACKS=[
+  {t:'Kwizopia Demo',n:'NSU CGS Lab · Educational Game',vid:'Ab2jpIdzHHc',
+   d:'A 3D quiz game that helps students reinforce knowledge at their own pace. Players compete against a virtual character across more than 500 questions. Built at the NSU Creative Gaming & Simulation Lab.',mode:7},
+  {t:'CGS Lab Demo',n:'NSU Creative Gaming &amp; Simulation Lab',vid:'lnf1DmcKE4E',
+   d:'Overview of the Creative Gaming & Simulation Lab at Norfolk State University — the research environment, team, and simulation projects including VNurse, iOcean, and the Vicon motion capture studio.',mode:0},
+  {t:'MoCap Demo',n:'NSU Creative Gaming &amp; Simulation Lab',vid:'ETQ0b8JNrTE',
+   d:'Motion capture pipeline demonstration from the NSU Creative Gaming & Simulation Lab — the Vicon T20/T40 camera array and CARA head mounts used across VNurse, Kwizopia, and other productions.',mode:1},
+  {t:'VNurse Demo',n:'NSU CGS Lab · $4.2M DoD Simulation',vid:'3b6rFC4IVa0',
+   d:'The Virtual Nurse (VNurse) training environment — a $4.2M DoD-funded 3D simulation addressing current issues in nursing education and improving the efficiency of student training. Built at the NSU Creative Gaming & Simulation Lab.',mode:10},
+  {t:'Sweet Lullaby — MFA Thesis Film',n:'SCAD 2010 · Alteration of a Temperament',vid:'tpxv9Aq1uf0',
+   d:'MFA thesis film submitted to the faculty of the Savannah College of Art and Design. Sole creator across the full pipeline: concept design, storyboard, modeling, texturing, rigging, skinning, animation, rendering, directing, producing, sound design, VFX, and compositing. Advisors: Prof. Edward Kinney, Prof. Alessandro Imperato, Prof. Jacques Khouri.',mode:12},
+  {t:'MEH — Animation Study',n:'Batonimator · Short Piece',vid:'8hiNJVrTj0o',
+   d:'A short animated study from the Batonimator channel — one of the experimental character and motion pieces produced alongside the research and production work.',mode:14},
+  {t:'SATTL HD',n:'Batonimator · $8M SATTL Initiative',vid:'IqLwED9d7Bc',
+   d:'Promotional piece for the $8M Spectrum Advanced Training Technology Lab (SATTL) initiative — an AI-assisted video produced at ODU VMASC/OERI covering the lab\'s advanced training technology mission.',mode:13},
+  {t:'VMASC Demo Reel',n:'Virginia Modeling, Analysis &amp; Simulation Center',vid:'kt7UegOhJ7s',
+   d:'Graphics and animation demo reel for the Virginia Modeling, Analysis and Simulation Center at Old Dominion University — simulation, XR, and animation work across the funded research portfolio: digital shipbuilding, maritime workforce VR, cybersecurity training, and public-health visualization.',mode:6},
+  {t:'Affective Computing Short',n:'Batonimator · Research Animation',vid:'pHXWePXuvr0',
+   d:'A short animated piece exploring affective computing — systems that recognize, interpret, and respond to human emotion. Produced as part of the research-visualization work alongside the simulation and XR portfolio.',mode:4},
+  {t:'UxV / Autonomy — Field &amp; Simulation',n:'Technical + Promotional Cuts',vid:null,playlist:'https://www.youtube.com/@BaToArtista/playlists',
+   d:'Screen-capture simulation and behind-the-scenes field footage from the WAM-V autonomous surface vehicle program, edited with ffmpeg into separate technical and promotional cuts.',mode:3},
+  {t:'GDES 466 — Student &amp; Faculty Reels',n:'ODU World Building · Annual',vid:null,playlist:'https://www.youtube.com/@BaToArtista/playlists',
+   d:'Work produced in the World Building course at ODU, taking students from concept design through final render in Unity and Unreal Engine.',mode:6},
+  {t:'VNurse · CGS · Mocap Reels',n:'NSU · 2014',vid:null,playlist:'https://www.youtube.com/@BaToArtista/playlists',
+   d:'Reels from the $4.2M DoD-funded VNurse nurse-training simulation and the NSU Creative Gaming & Simulation Lab, including Vicon motion capture pipeline footage.',mode:1},
+  {t:'Stress-Free Art Workshop Sessions',n:'VMASC · Ongoing',vid:null,playlist:'https://www.youtube.com/@BaToArtista/playlists',
+   d:'Weekly community art sessions founded during COVID-19 and still running at VMASC, featured in ODU News.',mode:12},
+  {t:'Coastal Coders &amp; Educational Game Reels',n:'K-12 · DSB+STEM · 2024',vid:null,playlist:'https://www.youtube.com/@BaToArtista/playlists',
+   d:'K-12 educational titles covering game design, trivia, oceanography, astronomy, and chemistry — concept, character and environment design through final export pipelines.',mode:7}
+];
+const tracksEl=document.getElementById('tracks');
+const thumbAnimators=[];
+let currentVid='Ab2jpIdzHHc';
+let ytFallback=null; // declared BEFORE any handler that touches it
+
+function loadYTVideo(vid, title, desc, openHref){
+  currentVid=vid;
+  const poster=document.getElementById('ytPoster');
+  const iframe=document.getElementById('ytIframe');
+  iframe.style.display='none';
+  iframe.src='';
+  poster.style.display='flex';
+  document.getElementById('ytThumb').src=`https://i.ytimg.com/vi/${vid}/hqdefault.jpg`;
+  document.getElementById('reelTitle').innerHTML=title;
+  document.getElementById('reelDesc').textContent=desc;
+  const href=openHref||`https://www.youtube.com/watch?v=${vid}`;
+  document.getElementById('ytOpenLink').href=href;
+  document.getElementById('ytEscape').style.display='none';
+  document.getElementById('ytEscapeLink').href=href;
+  if(ytFallback){ clearTimeout(ytFallback); ytFallback=null; }
+}
+
+function playCurrent(){
+  document.getElementById('ytPoster').style.display='none';
+  const iframe=document.getElementById('ytIframe');
+  iframe.style.display='block';
+  iframe.src=`https://www.youtube-nocookie.com/embed/${currentVid}?rel=0&modestbranding=1&autoplay=1&playsinline=1&iv_load_policy=3`;
+  if(ytFallback) clearTimeout(ytFallback);
+  const esc=document.getElementById('ytEscape');
+  ytFallback=setTimeout(()=>{ esc.style.display='flex'; ytFallback=setTimeout(()=>{ esc.style.display='none'; },7000); },1600);
+}
+const posterEl=document.getElementById('ytPoster');
+posterEl.addEventListener('click',playCurrent);
+posterEl.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); playCurrent(); } });
+document.getElementById('ytEscape').addEventListener('click',e=>{
+  if(e.target.id==='ytEscape') document.getElementById('ytEscape').style.display='none';
+});
+
+TRACKS.forEach((p,i)=>{
+  const el=document.createElement(p.vid ? 'button' : 'a');
+  el.className='ptrack'+(i===0?' active-yt':''); if(p.vid) el.dataset.vid=p.vid;
+  if(p.vid){ el.type='button'; }
+  else { el.href=p.playlist; el.target='_blank'; el.rel='noopener'; }
+  const thumbContent = p.vid
+    ? `<img src="https://i.ytimg.com/vi/${p.vid}/default.jpg" alt="" ${IMG} onerror="this.style.display='none'"><div class="play"></div>`
+    : `<canvas data-tmode="${p.mode}"></canvas><div class="play"></div>`;
+  el.innerHTML=`<span class="idx">${String(i+1).padStart(2,'0')}</span>
+    <div class="thumb">${thumbContent}</div>
+    <div class="txt"><b>${p.t}</b><span>${p.n}${!p.vid?' · ↗ YouTube':''}</span></div>`;
+  if(p.vid){
+    el.addEventListener('click',()=>{
+      document.querySelectorAll('.ptrack').forEach(x=>x.classList.remove('active-yt'));
+      el.classList.add('active-yt');
+      loadYTVideo(p.vid, p.t, p.d, `https://www.youtube.com/watch?v=${p.vid}`);
+      document.getElementById('ytFrame').scrollIntoView({behavior:REDUCED?'auto':'smooth',block:'nearest'});
+    });
+  }
+  tracksEl.appendChild(el);
+  const cv=el.querySelector('canvas[data-tmode]');
+  if(cv) thumbAnimators.push(paint(cv, p.mode));
+});
+
+document.getElementById('heroReel').addEventListener('click',e=>{
+  const tr=tracksEl.querySelector('[data-vid="kt7UegOhJ7s"]'); if(!tr) return;
+  e.preventDefault(); tr.click(); playCurrent();
+  document.getElementById('ytFrame').scrollIntoView({behavior:REDUCED?'auto':'smooth',block:'center'});
+});
+
+/* ── shared generative painter ──
+   Now the ONLY painter (the project cards used a duplicate copy before).
+   Each canvas only animates while on screen, and holds a static frame
+   when prefers-reduced-motion is set. */
+function paint(cv,mode){
+  const x=cv.getContext('2d');
+  let w,h,t=Math.random()*10,raf=0,alive=true,visible=false,drewOnce=false;
+  function size(){const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);
+    if(!r.width) return; cv.width=r.width*d;cv.height=r.height*d;w=r.width;h=r.height;x.setTransform(d,0,0,d,0,0);}
+  size(); const ro=new ResizeObserver(()=>{ size(); if(!visible||REDUCED) frame(); }); ro.observe(cv);
+  const T='rgba(92,233,255,', S='rgba(255,158,44,';
+  function frame(){
+    if(!w||!h) return false;
+    t+=.008;
+    x.fillStyle='#08131D'; x.fillRect(0,0,w,h);
+    if(mode===0){
+      for(let i=0;i<160;i++){const a=i*.618*Math.PI*2,r=(i/160)*Math.min(w,h)*.44;
+        x.fillStyle=T+(.15+.5*(1-i/160))+')';
+        x.fillRect(w/2+Math.cos(a+t)*r,h/2+Math.sin(a+t)*r*.5,1.6,1.6);}
+    }else if(mode===1){
+      const n=9;
+      for(let i=0;i<n;i++){const a=(i/n)*Math.PI*2+t,r=h*.16+Math.sin(t*2+i)*h*.06;
+        const px=w/2+Math.cos(a)*r*1.8,py=h/2+Math.sin(a)*r;
+        x.strokeStyle=T+'.45)';x.lineWidth=1;x.beginPath();x.moveTo(w/2,h/2);x.lineTo(px,py);x.stroke();
+        x.fillStyle=S+'.8)';x.beginPath();x.arc(px,py,2.4,0,7);x.fill();}
+    }else if(mode===2){
+      for(let i=0;i<7;i++)for(let j=0;j<4;j++){
+        const d=Math.sin(i*.8+j*.6+t*1.6)*.5+.5;
+        x.strokeStyle=T+(.15+d*.5)+')';x.lineWidth=1;
+        x.strokeRect(18+i*(w-36)/7,18+j*(h-36)/4,(w-36)/7-6,(h-36)/4-6);}
+    }else if(mode===3){
+      for(let i=0;i<8;i++){x.beginPath();
+        for(let px=0;px<=w;px+=4){const py=h*.5+Math.sin(px*.016+t*1.4+i*.5)*(6+i*2)+(i-4)*h*.08;
+          px===0?x.moveTo(px,py):x.lineTo(px,py);}
+        x.strokeStyle=T+(.1+i*.07)+')';x.lineWidth=1;x.stroke();}
+    }else if(mode===4){
+      for(let i=0;i<46;i++){const px=(Math.sin(i*12.9898+t)*.5+.5)*w,py=(Math.sin(i*78.233+t*1.3)*.5+.5)*h;
+        x.fillStyle=(i%5===0?S:T)+'.7)';x.beginPath();x.arc(px,py,1.8,0,7);x.fill();}
+    }else if(mode===5){
+      const n=26;
+      for(let i=0;i<n;i++){const d=Math.sin(i*.5+t*2.2)*.5+.5,bh=12+d*(h-40);
+        x.fillStyle=T+(.18+d*.55)+')';x.fillRect(i*(w/n)+2,(h-bh)/2,(w/n)-4,bh);}
+    }else if(mode===6){
+      const nds=[[.2,.3],[.5,.2],[.78,.38],[.35,.68],[.66,.74],[.5,.48]];
+      x.strokeStyle=T+'.3)';x.lineWidth=1;
+      nds.forEach((a,i)=>nds.forEach((b,j)=>{if(j>i&&Math.hypot(a[0]-b[0],a[1]-b[1])<.4){
+        x.beginPath();x.moveTo(a[0]*w,a[1]*h);x.lineTo(b[0]*w,b[1]*h);x.stroke();}}));
+      nds.forEach((p,i)=>{const s=3+Math.sin(t*3+i)*1.5;
+        x.fillStyle=(i===5?S:T)+'.9)';x.beginPath();x.arc(p[0]*w,p[1]*h,s,0,7);x.fill();});
+    }else if(mode===7){
+      for(let i=0;i<4;i++){const a=t*(1+i*.4),r=Math.min(w,h)*(.1+i*.09);
+        x.beginPath();x.arc(w/2,h/2,r,a,a+Math.PI*1.3);
+        x.strokeStyle=(i%2?S:T)+(.7-i*.12)+')';x.lineWidth=1.4;x.stroke();}
+    }else if(mode===8){ /* hull silhouette + scan lines */
+      x.strokeStyle=T+'.5)';x.lineWidth=1.2;x.beginPath();
+      for(let px=0;px<=w;px+=3){const py=h*.62-Math.sin(px/w*Math.PI)*h*.26;px===0?x.moveTo(px,py):x.lineTo(px,py);}
+      x.lineTo(w,h*.62);x.lineTo(0,h*.62);x.closePath();x.stroke();
+      for(let i=0;i<14;i++){const yy=(h*.34)+((t*30+i*9)%(h*.3));
+        x.fillStyle=T+(.1+.14*Math.sin(i+t*3))+')';x.fillRect(0,yy,w,1);}
+      for(let i=0;i<40;i++){const px=(i*97%w),py=h*.62+((i*53)%(h*.3));
+        x.fillStyle=S+'.35)';x.fillRect(px,py,1.4,1.4);}
+    }else if(mode===9){ /* robot bust wireframe */
+      x.save();x.translate(w/2,h/2);
+      for(let i=0;i<12;i++){const a=i/12*Math.PI*2+t*.4;
+        x.strokeStyle=T+(.2+.35*Math.abs(Math.cos(a)))+')';x.lineWidth=1;
+        const rx=Math.max(.5,Math.min(w,h)*.3*Math.abs(Math.cos(a))+2),ry=Math.max(.5,Math.min(w,h)*.3);
+        x.beginPath();x.ellipse(0,0,rx,ry,0,0,7);x.stroke();}
+      x.fillStyle=S+'.85)';x.beginPath();x.arc(-Math.min(w,h)*.09,-h*.04,3,0,7);x.arc(Math.min(w,h)*.09,-h*.04,3,0,7);x.fill();
+      x.restore();
+    }else if(mode===10){ /* clinical grid + vitals */
+      x.strokeStyle='rgba(92,233,255,.12)';x.lineWidth=1;
+      for(let i=0;i<=8;i++){x.beginPath();x.moveTo(i*w/8,0);x.lineTo(i*w/8,h);x.stroke();}
+      for(let j=0;j<=5;j++){x.beginPath();x.moveTo(0,j*h/5);x.lineTo(w,j*h/5);x.stroke();}
+      x.strokeStyle=S+'.9)';x.lineWidth=1.6;x.beginPath();
+      for(let px=0;px<=w;px+=2){const ph=(px/w*6+t*2)%6;
+        let v=0; if(ph>2&&ph<2.4)v=Math.sin((ph-2)/.4*Math.PI)*h*.3;
+        else v=Math.sin(px*.05+t*4)*h*.02;
+        px===0?x.moveTo(px,h/2-v):x.lineTo(px,h/2-v);}
+      x.stroke();
+    }else if(mode===11){ /* mammoth ribcage arcs */
+      x.save();x.translate(w/2,h*.6);
+      for(let i=0;i<11;i++){const o=(i-5)*(w*.07);
+        x.strokeStyle=T+(.2+.4*Math.abs(Math.sin(i*.6+t*1.4)))+')';x.lineWidth=1.3;
+        x.beginPath();x.arc(o,0,h*.3-Math.abs(i-5)*h*.03,Math.PI,0);x.stroke();}
+      x.strokeStyle=S+'.7)';x.lineWidth=2;
+      x.beginPath();x.arc(-w*.34,-h*.05,h*.2,Math.PI*.2,Math.PI*.95);x.stroke();
+      x.restore();
+    }else if(mode===12){ /* painterly light streaks */
+      for(let i=0;i<26;i++){
+        const yy=(i/26)*h, off=Math.sin(t*.9+i*.4)*w*.14;
+        const g=x.createLinearGradient(0,yy,w,yy);
+        g.addColorStop(0,'rgba(92,233,255,0)');
+        g.addColorStop(.5,(i%4===0?S:T)+(.06+.12*Math.sin(i+t))+')');
+        g.addColorStop(1,'rgba(92,233,255,0)');
+        x.fillStyle=g;x.fillRect(off,yy,w,h/26*.8);}
+    }else if(mode===13){ /* shipyard gantry perspective */
+      x.lineWidth=1;
+      for(let i=0;i<9;i++){const p=((t*.12+i/9)%1),yy=h*.55+Math.pow(p,2)*h*.5,sw=p*w*1.4;
+        x.strokeStyle=T+(.1+p*.5)+')';
+        x.strokeRect(w/2-sw/2,yy-p*h*.34,sw,p*h*.34);}
+      x.fillStyle=S+'.75)';x.fillRect(w*.5-1,h*.1,2,h*.4);
+      x.fillRect(w*.5-w*.16,h*.1,w*.32,2);
+    }else{ /* mode 14 — character turntable rings */
+      x.save();x.translate(w/2,h/2);
+      for(let i=0;i<5;i++){
+        x.rotate(.05+Math.sin(t*.6)*.01);
+        x.strokeStyle=(i%2?S:T)+(.5-i*.07)+')';x.lineWidth=1.2;
+        const erx=Math.max(.5,Math.min(w,h)*.28*Math.abs(Math.cos(i*.4))),ery=Math.max(.5,Math.min(w,h)*.07);
+        x.beginPath();x.ellipse(0,(i-2)*h*.11,erx,ery,0,0,7);x.stroke();}
+      x.restore();
+      x.fillStyle=T+'.5)';
+      for(let i=0;i<18;i++){const a=i/18*Math.PI*2+t;
+        x.fillRect(w/2+Math.cos(a)*w*.36,h/2+Math.sin(a)*h*.36,2,2);}
+    }
+    drewOnce=true;
+    return true;
+  }
+  function loop(){
+    if(!alive||!visible) return;
+    frame();
+    raf=requestAnimationFrame(loop);
+  }
+  const api={
+    setVisible(v){
+      visible=v;
+      if(REDUCED){ if(v&&!drewOnce) frame(); return; }
+      if(v){ cancelAnimationFrame(raf); loop(); } else { cancelAnimationFrame(raf); }
+    },
+    stop(){alive=false;cancelAnimationFrame(raf);ro.disconnect();vis.unobserve(cv);}
+  };
+  cv.__paint=api;
+  vis.observe(cv);
+  // lightbox canvas is inside a fixed overlay; the observer still sees it once .open is set
+  return api;
+}
+buildGal('all');
+
+/* ── project card thumbnails — reuse paint() ── */
+document.querySelectorAll('.viz canvas').forEach(cv=>paint(cv,+cv.dataset.mode));
+</script>
+</body>
+</html>
