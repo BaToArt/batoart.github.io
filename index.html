@@ -7,6 +7,9 @@
 <meta name="description" content="Bratislav 'BaTo' Cvijetic — research scientist, technical artist, and research vessel captain building 3D content, simulations, and AR/VR environments for defense, maritime, and higher-education programs. Virginia Beach, VA.">
 <meta name="theme-color" content="#02060B">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://batoart.github.io/">
+<meta property="og:image" content="https://batoart.github.io/assets/ironclad/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <meta property="og:title" content="Bratislav “BaTo” Cvijetic — Research Scientist, Technical Artist &amp; Research Vessel Captain">
 <meta property="og:description" content="3D content, simulations, and AR/VR environments for defense, maritime, and higher-education programs.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235CE9FF'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='Arial' font-weight='700' font-size='14' fill='%2302060B'%3EBC%3C/text%3E%3C/svg%3E">
@@ -428,6 +431,7 @@
   .lb-stage{aspect-ratio:4/3;border:1px solid rgba(92,233,255,.35);box-shadow:var(--glow);border-radius:6px;overflow:hidden;
     background:var(--panel-2);position:relative}
   .lb-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#02060B}
+  .btn[hidden]{display:none}
   .lb-nav{background:transparent;border:1px solid rgba(92,233,255,.3);color:var(--teal);width:42px;height:42px;border-radius:50%;font-size:17px;cursor:pointer}
   .lb-nav:hover{border-color:var(--teal);box-shadow:var(--glow)}
   .lb-stage canvas{position:absolute;inset:0;width:100%;height:100%}
@@ -441,6 +445,23 @@
 
   /* ── PROJECTS ── */
   .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:18px}
+  .feature{border:1px solid rgba(92,233,255,.28);border-radius:4px;overflow:hidden;background:var(--panel);margin-bottom:18px;box-shadow:0 0 34px rgba(92,233,255,.1)}
+  .cmp{position:relative;aspect-ratio:20/9;overflow:hidden;background:#02060B}
+  .cmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+  .cmp .top{clip-path:inset(0 calc(100% - var(--c)) 0 0)}
+  .cmp i{position:absolute;top:0;bottom:0;left:var(--c);width:2px;margin-left:-1px;background:var(--teal);box-shadow:var(--glow);pointer-events:none}
+  .cmp i::after{content:"◂ ▸";position:absolute;top:50%;left:50%;width:46px;height:46px;margin:-23px;display:grid;place-items:center;border-radius:50%;
+    font-size:13px;color:#02060B;background:var(--teal);box-shadow:var(--glow)}
+  .cmp input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
+  .cmp input:focus-visible + *,.cmp:focus-within i{width:4px;margin-left:-2px}
+  .cmp .tag{position:absolute;top:14px;font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;padding:5px 9px;border-radius:3px;
+    background:rgba(2,6,11,.75);color:var(--teal)}
+  .cmp .l{left:14px;color:var(--sand)}.cmp .r{right:14px}
+  .feature-b{display:grid;grid-template-columns:1fr auto;gap:14px 40px;align-items:end;padding:24px}
+  .feature h3{font-family:"Orbitron",sans-serif;font-weight:600;font-size:clamp(24px,2.6vw,34px);letter-spacing:.03em;text-transform:uppercase;margin-bottom:10px}
+  .feature p{font-size:15px;line-height:1.65;color:#A9C8D4;max-width:720px}
+  .feature .tools{font-family:"JetBrains Mono",monospace;font-size:10.5px;letter-spacing:.06em;color:var(--ink-faint);line-height:1.7}
+  @media(max-width:820px){.cmp{aspect-ratio:1/1}.feature-b{grid-template-columns:1fr;padding:20px}}
   .grid.bento{grid-template-columns:repeat(4,1fr)}
   .bento .wide{grid-column:span 2}
   .bento .proj .viz{height:210px;overflow:hidden}
@@ -778,6 +799,19 @@ try{ if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!sessionStorage
 
 <section id="proj" class="wrap">
   <div class="shead reveal"><h2>Selected simulation, game &amp; XR work</h2><span class="id">04 — Project files</span></div>
+  <article class="feature reveal">
+    <div class="cmp" id="cmp" style="--c:50%">
+      <img src="assets/ironclad/wide-wire.webp" width="2000" height="900" alt="IronClad robot shown as a wireframe" loading="lazy" decoding="async">
+      <img class="top" src="assets/ironclad/wide-render.webp" width="2000" height="900" alt="IronClad robot, final textured render" loading="lazy" decoding="async">
+      <span class="tag l">Final</span><span class="tag r">Wireframe</span>
+      <i aria-hidden="true"></i>
+      <input type="range" min="0" max="100" value="50" aria-label="Compare final render and wireframe">
+    </div>
+    <div class="feature-b">
+      <div><h3>IronClad</h3><p>An original robot character taken from first blockout to game engine: modeled and UV-mapped in Maya, textured in Substance Painter, rigged for animation, and brought into Unity. He is also the hologram at the top of this page.</p></div>
+      <div class="tools">MAYA · SUBSTANCE PAINTER · RIGGING · UNITY</div>
+    </div>
+  </article>
   <div class="grid bento">
     <article class="proj reveal tilt wide">
       <div class="viz"><canvas data-mode="3"></canvas></div>
@@ -1455,6 +1489,9 @@ onScroll();
 
 /* ── ArtStation gallery ── */
 const ART=[
+  {t:'IronClad — Robot Character',k:'char',c:'Maya · Substance Painter · Unity',m:9,keep:1,img:'assets/ironclad/front.webp'},
+  {t:'IronClad — Surface Detail',k:'char',c:'Substance Painter · PBR Textures',m:9,keep:1,img:'assets/ironclad/detail.webp'},
+  {t:'IronClad — Back View',k:'char',c:'Maya · Substance Painter',m:9,keep:1,img:'assets/ironclad/back.webp'},
   {t:'Leopard — Mixed Media',k:'trad',c:'Mixed Media',m:12,url:'https://www.artstation.com/artwork/L2Gq0P',img:'assets/pasted-image-2026-09-03T22-28-21.png'},
   {t:'Elephant — Mixed Media',k:'trad',c:'Mixed Media',m:12,url:'https://www.artstation.com/batonimator',img:'assets/pasted-image-2026-09-03T22-29-26.png'},
   {t:'Elephant &amp; Companion — Mixed Media',k:'trad',c:'Mixed Media',m:12,url:'https://www.artstation.com/batonimator',img:'assets/pasted-image-2026-09-03T22-30-05.png'},
@@ -1517,7 +1554,7 @@ const ALT={'SPH3-ro':AS+'107/537/large/bratislav-cvijetic-spherofront.jpg?157414
   'The Narrative of Moses':'https://cdna.artstation.com/p/assets/images/images/022/108/088/large/bratislav-cvijetic-moses-grandy.jpg?1574147393',
   'VNurse':'yt:3b6rFC4IVa0','Kwizopia':'yt:Ab2jpIdzHHc','Sweet Lullaby':'yt:tpxv9Aq1uf0'};
 ART.forEach(a=>{
-  if(!HAS_ASSETS){ delete a.img; delete a.split; }
+  if(!HAS_ASSETS&&!a.keep){ delete a.img; delete a.split; }
   if(a.img||a.split||a.t.includes('Alien Canyon')) return;
   const k=Object.keys(ALT).find(n=>a.t.startsWith(n)); if(!k) return;
   if(ALT[k].startsWith('yt:')){ a.img='https://i.ytimg.com/vi/'+ALT[k].slice(3)+'/hqdefault.jpg'; a.yt=1; } else a.img=ALT[k];
@@ -1525,7 +1562,7 @@ ART.forEach(a=>{
 /* Display order: 3D / character / XR pieces that have a real image come first,
    then other pieces with images, then animated placeholders.
    Give a tile an img and it moves up on its own. */
-const LEAD=['SPH3-ro','Blood Feud 3D','VNurse','Kwizopia','Sweet Lullaby','ZAP-2011','USS Wisconsin','David 2.0','Çatalhöyük','Big Blue'];
+const LEAD=['IronClad','SPH3-ro','Blood Feud 3D','VNurse','Kwizopia','Sweet Lullaby','ZAP-2011','USS Wisconsin','David 2.0','Çatalhöyük','Big Blue'];
 const rank=a=>{
   if(!(a.img||a.split)) return 300;
   const i=LEAD.findIndex(n=>a.t.startsWith(n));
@@ -1596,6 +1633,17 @@ document.getElementById('filters').addEventListener('click',e=>{
   b.classList.add('on'); b.setAttribute('aria-pressed','true'); showAll=false; buildGal(b.dataset.f);
 });
 
+/* ── wireframe / final slider: teases itself once, then follows the hand ── */
+(function(){
+  const box=document.getElementById('cmp'), r=box.querySelector('input'); let touched=false;
+  const set=v=>box.style.setProperty('--c',v+'%');
+  r.addEventListener('input',()=>{ touched=true; set(r.value); });
+  if(REDUCED) return;
+  new IntersectionObserver((es,o)=>{ if(!es[0].isIntersecting) return; o.disconnect(); const t0=performance.now();
+    (function f(t){ if(touched) return; const p=Math.min(1,Math.max(0,(t-t0)/2600)); const v=50+Math.sin(p*Math.PI*2)*34*(1-p*.3); set(v.toFixed(2)); r.value=v; if(p<1) requestAnimationFrame(f); })(t0);
+  },{threshold:.5}).observe(box);
+})();
+
 /* ── lightbox ── */
 const lb=document.getElementById('lb');
 let lbAnim=null, lbReturnFocus=null, lbCur=null;
@@ -1608,7 +1656,7 @@ function openLB(a){
   if(!lb.classList.contains('open')) lbReturnFocus=document.activeElement; lbCur=a;
   document.getElementById('lbTitle').innerHTML=a.t;
   document.getElementById('lbTag').textContent=a.c;
-  document.getElementById('lbLink').href=a.url||'https://www.artstation.com/batonimator';
+  const lk=document.getElementById('lbLink'); lk.hidden=!!a.keep; lk.href=a.url||'https://www.artstation.com/batonimator';
   lb.classList.add('open');
   if(lbAnim) lbAnim.stop();
   lbAnim=paint(document.getElementById('lbc'),a.m);
